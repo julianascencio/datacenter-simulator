@@ -1,5 +1,5 @@
 """Protected paths and one shared spare
-=====================================
+====================================
 
 **Level:** Intermediate | **Subject:** protected paths and shared capacity
 
@@ -19,7 +19,7 @@ from datacenter_simulator.methods.protected_paths import (
 
 # %%
 # Step 1: allocate two loads against one physical spare
-# ----------------------------------------------------
+# -----------------------------------------------------
 # A source-to-load path establishes eligibility. Both paths consume the same
 # source's rating, so their combined allocation is at most 60 kW.
 network = DistributionNetwork(
