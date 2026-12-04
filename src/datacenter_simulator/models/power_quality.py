@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from math import hypot
+from typing import Literal
 
 from datacenter_simulator.models.devices import finite, fraction
 
@@ -63,6 +64,8 @@ class EStatcom:
     recovery_tau_s: float = 20
     voltage_reference_pu: float = 1.0
     voltage_gain_mvar_per_pu: float = 800
+    ac_current_limit_a: float | None = None
+    pq_priority: Literal["p", "q"] = "p"
 
     def __post_init__(self) -> None:
         for name in ("rating_mva", "smoothing_tau_s", "recovery_tau_s", "voltage_reference_pu"):
@@ -79,6 +82,10 @@ class EStatcom:
             raise ValueError("SOC operating window must have positive width")
         if self.active_limit_mw > self.rating_mva:
             raise ValueError("active limit must not exceed converter rating")
+        if self.ac_current_limit_a is not None:
+            finite("ac_current_limit_a", self.ac_current_limit_a, strict=True)
+        if self.pq_priority not in {"p", "q"}:
+            raise ValueError("pq_priority must be p or q")
 
     @property
     def usable_energy_mj(self) -> float:
