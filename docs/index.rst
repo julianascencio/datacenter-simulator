@@ -52,6 +52,7 @@ If you are new to Data Center Simulator:
   to coupled electrical, cooling, energy and workload studies.
 * Follow :doc:`user_guide/engineering` for the eight advanced methods and linked lab.
 * Run :doc:`user_guide/grid_management` for fleet dispatch and the Wyoming recovery study.
+* Evaluate interim inference leases and migration with :doc:`user_guide/bridge_capacity`.
 * Inspect the :doc:`user_guide/dc_single_line` with electrical ratings and SVG export.
 * Browse :doc:`user_guide/scada` for 50 device models and protocol mappings.
 * Calculate equipment, cooling and floor space with :doc:`user_guide/design`.

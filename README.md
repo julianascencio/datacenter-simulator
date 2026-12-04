@@ -71,6 +71,37 @@ python -m pip install -e '.[solar,benchmarks]'  # pvlib and independent PyPSA ch
 
 See the [installation guide](https://julianascencio.github.io/datacenter-simulator/user_guide/installation.html) for an isolated environment and development setup.
 
+## Inference bridge capacity: 20-30 MW now or a campus later
+
+Turn reported interest in existing **20-30 MW facilities** into a runnable
+procurement decision. Compare waiting for a later **60 MW IT campus tranche**,
+leasing one 25 MW facility, and leasing a three-site portfolio. Every strategy
+serves the same inference demand with the same hardware budget. Facility power,
+PUE, cooling, racks, readiness, replica fit and workload eligibility bound service.
+
+```bash
+python -m datacenter_simulator.analysis.bridge_capacity --output outputs/bridge-capacity
+# Edit the exported assumptions and replay:
+python -m datacenter_simulator.analysis.bridge_capacity \
+  --inputs outputs/bridge-capacity/inputs.json --output outputs/bridge-replay
+```
+
+Open `bridge-capacity.html` for the offline interactive report. CSVs expose
+capacity, unserved demand, energy, cash flows, lease tails, migration downtime,
+break-even contribution and campus-delay/demand sensitivities. In the synthetic
+preset, the single site adds **USD 1.327 million** in discounted value versus
+waiting, while the larger portfolio loses **USD 1.301 million**.
+
+**All numerical inputs are illustrative.** The December 3 article recaps
+September reporting of potential transactions; it does not disclose confirmed
+leases, power boundaries or project economics. Site MW are explicitly assumed
+facility imports, and NPV concerns an incremental facility decision. Independent
+inference replicas do not imply a connected training cluster or token throughput.
+
+[Business case, equations and evidence](docs/user_guide/bridge_capacity.rst) ·
+[Runnable gallery example](examples/analysis/plot_bridge_capacity.py) ·
+[API](docs/reference/bridge_capacity.rst)
+
 ## Speed to power: energy cost versus earlier AI compute
 
 Integrate Newkirk et al., [arXiv:2611.17098v1](https://arxiv.org/abs/2611.17098v1):
