@@ -74,6 +74,14 @@ class ComputeDevice:
             finite("power_cap_kw", self.power_cap_kw)
 
 
+def thermal_throttle_factor(temperature_c: float, throttle_c: float, slope_per_k: float) -> float:
+    """Existing lumped workload derating rule, shared by contingency replays."""
+    finite("temperature_c", temperature_c, -100)
+    finite("throttle_c", throttle_c, -100)
+    finite("slope_per_k", slope_per_k)
+    return max(0.05, 1 - max(0, temperature_c - throttle_c) * slope_per_k)
+
+
 def shortest_paths(
     network: CommunicationNetwork,
     source: str,
@@ -297,8 +305,8 @@ def simulate_workloads(
                     if active_phase.kind == "compute"
                     else d.waiting_utilization
                 )
-            throttle = max(
-                0.05, 1 - max(0, temperatures[d.id] - d.throttle_c) * d.throttle_slope_per_k
+            throttle = thermal_throttle_factor(
+                temperatures[d.id], d.throttle_c, d.throttle_slope_per_k
             )
             utilization *= throttle
             if d.power_cap_kw is not None and d.id not in offline:
