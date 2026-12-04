@@ -41,7 +41,7 @@ retains service, unserved demand, energy, each cost category, discount factors
 and terminal commitments. Site exclusions retain their contractual costs.
 
 News and evidence boundaries
----------------------------
+----------------------------
 
 The `December 3, 2026 Digest article
 <https://www.datacenterdigest.net/openai-and-anthropic-seek-20-30-mw-data-centers-while-gigawatt-campuses-lag/>`_
@@ -209,7 +209,7 @@ standby facility consumption at zero dispatched load; add measured idle power
 in a more detailed energy model when that cost is material.
 
 Cash flow, commitments and break-even
-------------------------------------
+-------------------------------------
 
 Retrofit and any common campus upfront payment occur at decision time zero.
 Operating-period cash flow is paid at the end of each month. Site rent and

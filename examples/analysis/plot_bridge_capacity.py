@@ -1,6 +1,6 @@
 """
 Inference bridge capacity: 20-30 MW now or a campus later
-=======================================================
+=========================================================
 
 **Level:** Intermediate | **Subject:** AI capacity procurement and facility economics
 
@@ -16,7 +16,7 @@ from datacenter_simulator.analysis.bridge_capacity import LABELS, bridge_capacit
 
 # %%
 # Step 1: serve the same inference demand through different readiness paths
-# ------------------------------------------------------------------------
+# -------------------------------------------------------------------------
 # A fictional 25 MW facility at PUE 1.25 supports at most 20 MW IT before
 # cooling, rack, hardware and replica-fit limits. The three-site strategy adds
 # 16, 20 and 24 MW IT at months 3, 6 and 9. Both migrate to a 60 MW IT tranche
@@ -41,7 +41,7 @@ ax.legend(loc="lower right", fontsize=8)
 
 # %%
 # Step 2: include committed rent, retrofit, energy and migration
-# ------------------------------------------------------------
+# --------------------------------------------------------------
 # All bridge leases start at decision time and have a 36-month minimum term.
 # Lease tails remain payable after migration. Common hardware capital cancels;
 # the contribution input is a proxy after service-linked non-facility costs.
@@ -58,7 +58,7 @@ ax.set(ylabel="Incremental NPV [USD million]", title="Illustrative value versus 
 
 # %%
 # Step 3: identify when early capacity is worth its commitments
-# ------------------------------------------------------------
+# -------------------------------------------------------------
 # Re-evaluate the exact physical/cash-flow model for each campus date and
 # contribution. Do not extrapolate the positive baseline to weak-demand or
 # early-campus scenarios. No discounted service advantage means no reported
@@ -87,7 +87,7 @@ print(study.delay_thresholds.to_string(index=False))
 
 # %%
 # Replay with your own offers and workload assumptions
-# ---------------------------------------------------
+# ----------------------------------------------------
 #
 # .. code-block:: bash
 #

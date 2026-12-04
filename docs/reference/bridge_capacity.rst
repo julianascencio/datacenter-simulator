@@ -1,5 +1,5 @@
 Inference bridge-capacity API
-============================
+=============================
 
 See :doc:`../user_guide/bridge_capacity` for the business case, source ledger,
 equations, timing conventions and limitations.
