@@ -1,6 +1,6 @@
 """
 When a nominal battery rating cannot deliver the required service
-=====================================================================
+=================================================================
 
 **Level:** Intermediate
 
@@ -18,14 +18,14 @@ from datacenter_simulator.analysis.battery_envelope import export_battery_envelo
 
 # %%
 # Step 1: Replay the declared operating conditions
-# -----------------------------------------------
+# ------------------------------------------------
 # The exported inputs are editable and retain the supplied map's provenance.
 comparison = export_battery_envelope_study("outputs/battery-envelope")
 print(comparison.to_string())
 
 # %%
 # Step 2: Compare service delivery
-# -------------------------------
+# --------------------------------
 # The first deficit occurs immediately in the hot case because its supplied
 # power limit is below demand. The aged case can meet the power request, but
 # for fewer intervals. Backup time is reported at the input interval resolution.
@@ -38,7 +38,7 @@ plt.show()
 
 # %%
 # Step 3: Inspect accessible inventory through the outage
-# ------------------------------------------------------
+# -------------------------------------------------------
 # Equal initial nameplate SOC does not guarantee equal accessible stored energy.
 # The trace distinguishes capacity removed at the operating boundary from the
 # subsequent energy used to serve the load and converter/auxiliary losses.
