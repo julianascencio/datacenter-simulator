@@ -40,7 +40,7 @@ limits apply explicitly to interpolated capacity; they are not an SOC-dependent
 electrochemical power model.
 
 Inventory and ageing
--------------------
+--------------------
 
 Stored kWh stays unchanged when accessible capacity grows. When capacity or
 the allowed ceiling shrinks below inventory, ``inventory_removed_kwh`` records
