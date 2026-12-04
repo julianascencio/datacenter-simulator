@@ -132,10 +132,19 @@ Reactive control solves the algebraic droop equation with remaining capacity:
                    \sqrt{S_{rated}^2-P_{peak}^2}\right).
 
 Thus rising voltage commands less injection or more absorption. Low voltage
-commands injection. The converter uses **P priority** and an apparent-power
-circle, not a voltage-dependent current-limit or switching model. Reported
-saturation flags reveal unmet commands; Q-only operation still has its full
-reactive rating when stored energy is zero.
+commands injection. The default uses **P priority** and an apparent-power circle.
+``ac_current_limit_a=None`` preserves that explicit legacy mode. Supplying a
+current limit contracts the available MVA at actual PCC voltage through the
+shared :doc:`active_rectifier` capability evaluator. ``pq_priority="q"`` reserves
+reactive capacity first and exposes any resulting unmet smoothing request.
+The current-constrained controller checks both active extrema within each held
+interval, using the lower solved voltage to reserve capacity for held Q.
+Capability and voltage must converge together; failure raises an explicit error.
+
+``requested_q_mvar``, ``unmet_q_mvar``, ``limiting_constraints`` and mean/peak
+converter currents make clipping visible. Q-only operation needs no active
+inventory, but still obeys its voltage-dependent current and MVA limits.
+There is no switching model or implied grid-forming capability.
 
 Energy uses MJ and MW seconds:
 
