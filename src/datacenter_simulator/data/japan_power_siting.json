@@ -1,0 +1,143 @@
+{
+  "case": {
+    "title": "Japan: the value of earlier power for a 100 MW IT campus",
+    "as_of": "2026-12-04",
+    "currency": "JPY",
+    "input_status": "Synthetic screening assumptions; no identified or approved Japanese sites",
+    "baseline": "Metro reinforcement",
+    "battery_candidate": "Constrained connection + BESS",
+    "policy_status": "Announced policy development as of 2026-12-02; no assumption of enacted eligibility rules, connection rights or subsidies",
+    "scope": "Incremental site economics; common data-centre and compute equipment capex excluded",
+    "assumptions": [
+      "All site capacities, dates, PUEs, tariffs, costs and commercial values are illustrative, editable assumptions.",
+      "A normalized 24-hour IT demand profile repeats for 365 days; hours are local scenario hours, without seasonal or weather variation.",
+      "Readiness is an end-of-month boundary; the first full operating month follows grid, construction and fibre readiness.",
+      "PUE covers all non-IT facility demand before incremental BESS losses; the grid meter supplies both facility demand and battery charging.",
+      "BESS starts each representative day at a converged periodic state; its initial_soc input does not provide free recurring energy.",
+      "Battery ratings describe usable performance over the modeled period, without a degradation or outage model. Reserved SOC is unavailable for peak support.",
+      "The BESS case uses storage for the initial constrained phase only. Installed storage is retained after reinforcement; no sale proceeds or separate reserve service revenue are credited.",
+      "Site capex includes land, connection, fibre and any planned reinforcement; BESS capex is additional. All capex is paid at month zero; fixed site opex includes assumed BESS maintenance where relevant.",
+      "Contribution per IT MWh is a commercial proxy before facility electricity and site opex, after other variable service costs. It is not a GPU throughput or billed-rent model.",
+      "Constant real JPY, a real discount rate and equal-length normalized months; no taxes, debt, grants, demand charges, inflation, salvage or common compute/facility capex.",
+      "No plant proximity, tariff or battery result establishes low-carbon procurement, firm connection rights or an uptime SLA. Fibre readiness does not establish latency suitability."
+    ]
+  },
+  "evidence": [
+    {
+      "id": "cna_reuters_2026_12_02",
+      "title": "Japan to steer data centres to power-rich sites to meet rising demand",
+      "publisher": "CNA / Reuters",
+      "date": "2026-12-02",
+      "url": "https://www.channelnewsasia.com/business/japan-steer-data-centres-power-rich-sites-meet-rising-demand-6599361",
+      "role": "User-provided news trigger; reports plans to direct data-centre investment toward available power infrastructure. Supplies no numerical site economics."
+    },
+    {
+      "id": "cabinet_gx_18_document_1",
+      "title": "Progress toward the Power GX Strategy: electricity infrastructure acceleration package, document 1, page 3",
+      "publisher": "Japan Cabinet Secretariat, GX Implementation Council",
+      "date": "2026-12-02",
+      "url": "https://www.cas.go.jp/jp/seisaku/gx_jikkou_kaigi/dai18/shiryo1.pdf#page=3",
+      "role": "Primary policy context: over 10 GW of AI data-centre investment demand in five years; siting near spare power infrastructure; proposed earlier connections accepting import restrictions and flexible demand. No site capacity, connection date or tariff is inferred."
+    }
+  ],
+  "it_kw": [70000, 70000, 70000, 70000, 70000, 70000, 70000, 70000, 70000, 70000, 70000, 70000, 70000, 70000, 70000, 70000, 100000, 100000, 100000, 100000, 70000, 70000, 70000, 70000],
+  "economics": {
+    "contribution_per_it_mwh": 60000,
+    "horizon_months": 120,
+    "discount_rate": 0.08
+  },
+  "sites": [
+    {
+      "name": "Metro reinforcement",
+      "connection_ready_month": 42,
+      "construction_ready_month": 18,
+      "fibre_ready_month": 12,
+      "grid_import_limit_kw": 130000,
+      "pue": 1.25,
+      "electricity_per_kwh": 24,
+      "site_capex": 12000000000,
+      "annual_site_opex": 600000000
+    },
+    {
+      "name": "Power-rich firm connection",
+      "connection_ready_month": 18,
+      "construction_ready_month": 18,
+      "fibre_ready_month": 20,
+      "grid_import_limit_kw": 125000,
+      "pue": 1.2,
+      "electricity_per_kwh": 20,
+      "site_capex": 18000000000,
+      "annual_site_opex": 800000000
+    },
+    {
+      "name": "Constrained connection + BESS",
+      "connection_ready_month": 12,
+      "construction_ready_month": 18,
+      "fibre_ready_month": 18,
+      "grid_import_limit_kw": 100000,
+      "pue": 1.2,
+      "electricity_per_kwh": 20,
+      "site_capex": 14000000000,
+      "annual_site_opex": 900000000,
+      "upgrade_month": 36,
+      "upgraded_import_limit_kw": 125000,
+      "battery_capex": 6000000000,
+      "battery": {
+        "capacity_kwh": 160000,
+        "max_charge_kw": 30000,
+        "max_discharge_kw": 30000,
+        "charge_efficiency": 0.95,
+        "discharge_efficiency": 0.95,
+        "minimum_soc": 0.1,
+        "maximum_soc": 0.9,
+        "initial_soc": 0.1
+      }
+    },
+    {
+      "name": "Constrained connection without BESS",
+      "connection_ready_month": 12,
+      "construction_ready_month": 18,
+      "fibre_ready_month": 18,
+      "grid_import_limit_kw": 100000,
+      "pue": 1.2,
+      "electricity_per_kwh": 20,
+      "site_capex": 14000000000,
+      "annual_site_opex": 800000000,
+      "upgrade_month": 36,
+      "upgraded_import_limit_kw": 125000
+    },
+    {
+      "name": "Wait for reinforcement",
+      "connection_ready_month": 36,
+      "construction_ready_month": 18,
+      "fibre_ready_month": 18,
+      "grid_import_limit_kw": 125000,
+      "pue": 1.2,
+      "electricity_per_kwh": 20,
+      "site_capex": 14000000000,
+      "annual_site_opex": 800000000
+    },
+    {
+      "name": "Energy-short site + BESS",
+      "connection_ready_month": 12,
+      "construction_ready_month": 18,
+      "fibre_ready_month": 18,
+      "grid_import_limit_kw": 80000,
+      "pue": 1.2,
+      "electricity_per_kwh": 18,
+      "site_capex": 10000000000,
+      "annual_site_opex": 900000000,
+      "battery_capex": 6000000000,
+      "battery": {
+        "capacity_kwh": 160000,
+        "max_charge_kw": 30000,
+        "max_discharge_kw": 30000,
+        "charge_efficiency": 0.95,
+        "discharge_efficiency": 0.95,
+        "minimum_soc": 0.1,
+        "maximum_soc": 0.9,
+        "initial_soc": 0.9
+      }
+    }
+  ]
+}
