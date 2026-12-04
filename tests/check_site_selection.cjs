@@ -84,6 +84,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
       for (const panel of ['climate', 'inventory', 'sources', 'map']) {
+        console.log(`Checking site-selection ${panel} at ${width}px`);
         await page.locator(`[data-panel="${panel}"]`).click();
         assert.equal(await page.locator(`#panel-${panel}`).isVisible(), true);
         assert.equal(await page.locator(`[data-panel="${panel}"]`).getAttribute('aria-selected'), 'true');
@@ -107,7 +108,25 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
           assert.equal(await page.locator('#source-list .source').count(), data.study.sources.length);
           assert.match(await page.locator('#panel-sources').innerText(), /Retrieval time, observation date/);
         }
-        await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 1);
+        try {
+          await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 1);
+        } catch (error) {
+          const overflow = await page.evaluate(() => ({
+            viewport: innerWidth,
+            document: document.documentElement.scrollWidth,
+            elements: [...document.body.querySelectorAll('*')].map(element => {
+              const rect = element.getBoundingClientRect();
+              return { tag: element.tagName, id: element.id,
+                class: element.getAttribute('class'), left: rect.left,
+                right: rect.right, width: rect.width };
+            }).filter(rect => rect.width && (rect.right > innerWidth + 1 || rect.left < -1))
+              .slice(0, 25),
+          }));
+          await page.screenshot({ path: path.join(artifacts, `overflow-${panel}-${width}.png`),
+            fullPage: true });
+          throw new Error(`Horizontal overflow in ${panel} at ${width}px: ${JSON.stringify(overflow)}`,
+            { cause: error });
+        }
       }
       if (width === 390) await page.screenshot({ path: path.join(artifacts, 'mobile.png'), fullPage: true });
     }
