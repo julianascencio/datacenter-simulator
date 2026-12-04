@@ -132,9 +132,17 @@ Activation and recharge from actual state
 battery is never substituted. The active service can consume its own allocation;
 other simultaneous obligations retain power, discharge inventory and charging
 headroom. Mutually exclusive alternatives are released by the explicit scenario
-rule. Conversion and auxiliary demand are accounted for. A charging activation
+rule. Current auxiliary power belongs to the one shared asset and is counted once
+when other discharge commitments remain reserved. Their future auxiliary-energy
+autonomy stays protected; releasing duplicated current power does not release
+their stored-energy allocation. Conversion and auxiliary demand are accounted for.
+A charging activation
 requires externally supplied auxiliary energy in addition to its converter target.
-Insufficient available kW or actual inventory produces an exported service deficit.
+Auxiliary demand has priority over useful service. Insufficient available kW or
+actual inventory produces explicit served/unserved auxiliary and service fields;
+any auxiliary deficit marks a shortfall, including a zero useful-service request.
+Actual charge/discharge, external supply, curtailment and inventory residuals allow
+the exported terminal-power and stored-energy balances to be reconstructed.
 
 The offline study demonstrates this with a separate critical-backup stress at
 the combined schedule's actual SOC. It then uses the existing optimizer to recharge

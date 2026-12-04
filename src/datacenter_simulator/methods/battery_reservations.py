@@ -153,6 +153,7 @@ def compile_battery_reservations(
                     "minimum_energy_kwh": floor,
                     "maximum_energy_kwh": ceiling,
                     "reserved_discharge_kw": reserve_d,
+                    "reserved_auxiliary_discharge_kw": aux_power,
                     "reserved_charge_kw": reserve_c,
                     "reserved_reactive_kvar": totals["reactive_kvar"],
                 }
@@ -182,6 +183,8 @@ def compile_battery_reservations(
                 "accepted_discharge_kw": item.discharge_kw if admitted else 0,
                 "accepted_charge_kw": item.charge_kw if admitted else 0,
                 "delivered_bus_kwh": float("nan"),
+                "unserved_service_kwh": float("nan"),
+                "unserved_auxiliary_kwh": float("nan"),
                 "delivery_status": "not_activated",
                 "reason": combined_reason,
             }
@@ -220,6 +223,10 @@ def replay_reserved_activation(
     alternatives in the activated service's group are released by definition.
     Targets and delivered power are converter-bus values; auxiliaries consume
     additional discharge energy/power. Charging auxiliaries are external demand.
+    Shared current auxiliary power is counted once. Remaining commitments retain
+    their future auxiliary-energy autonomy, even while current auxiliaries run.
+    Auxiliary load has priority over useful service; unmet auxiliary demand is
+    exported and makes the activation a shortfall even for a zero service target.
     The returned service table separates accepted capacity from actual delivery.
     """
     finite("dt_hours", dt_hours, strict=True)
@@ -304,7 +311,9 @@ def replay_reserved_activation(
                 max(0, end_ceiling - energy) / (ledger.battery.charge_efficiency * dt_hours),
             ),
             max_discharge_kw=min(
-                float(bounds.discharge_limit_kw),
+                # The actual auxiliary draw below serves this one physical asset;
+                # it must not also occupy a held service's power reservation.
+                float(bounds.discharge_limit_kw + bounds.reserved_auxiliary_discharge_kw),
                 max(0, energy - end_floor) * ledger.battery.discharge_efficiency / dt_hours,
             ),
             minimum_soc=floor / ledger.battery.capacity_kwh,
@@ -327,6 +336,9 @@ def replay_reserved_activation(
             if requested >= 0
             else -result.charge_kw
         )
+        external_auxiliary = ledger.auxiliary_kw if requested < 0 else 0.0
+        served_auxiliary = min(ledger.auxiliary_kw, result.discharge_kw + external_auxiliary)
+        unserved_auxiliary = max(0.0, ledger.auxiliary_kw - served_auxiliary)
         rows.append(
             {
                 "target_kw": float(requested),
@@ -335,11 +347,24 @@ def replay_reserved_activation(
                 "energy_start_kwh": energy,
                 "energy_end_kwh": result.battery_energy_kwh,
                 "auxiliary_kw": ledger.auxiliary_kw,
-                "auxiliary_external_supply_kw": ledger.auxiliary_kw if requested < 0 else 0,
+                "auxiliary_served_kw": served_auxiliary,
+                "unserved_auxiliary_kw": unserved_auxiliary,
+                "auxiliary_external_supply_kw": external_auxiliary,
+                "external_bus_supply_kw": result.generation_kw,
+                "charge_kw": result.charge_kw,
+                "discharge_kw": result.discharge_kw,
+                "curtailed_kw": result.curtailed_kw,
                 "battery_loss_kw": result.battery_loss_kw,
                 "protected_other_energy_kwh": end_floor,
                 "protected_other_ceiling_kwh": end_ceiling,
                 "balance_error_kw": result.balance_error_kw,
+                "inventory_balance_error_kwh": result.battery_energy_kwh
+                - energy
+                - dt_hours
+                * (
+                    result.charge_kw * ledger.battery.charge_efficiency
+                    - result.discharge_kw / ledger.battery.discharge_efficiency
+                ),
             }
         )
         energy = result.battery_energy_kwh
@@ -349,7 +374,15 @@ def replay_reserved_activation(
     services.loc[commitment_id, "delivered_bus_kwh"] = float(
         frame.delivered_kw.abs().sum() * dt_hours
     )
+    services.loc[commitment_id, "unserved_service_kwh"] = float(
+        frame.unserved_service_kw.sum() * dt_hours
+    )
+    services.loc[commitment_id, "unserved_auxiliary_kwh"] = float(
+        frame.unserved_auxiliary_kw.sum() * dt_hours
+    )
     services.loc[commitment_id, "delivery_status"] = (
-        "delivered" if frame.unserved_service_kw.max() <= 1e-8 else "shortfall"
+        "delivered"
+        if max(frame.unserved_service_kw.max(), frame.unserved_auxiliary_kw.max()) <= 1e-8
+        else "shortfall"
     )
     return frame, services

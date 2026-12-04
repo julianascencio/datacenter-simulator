@@ -191,6 +191,10 @@ def _backup_stress(
         "post_event_energy_kwh": float(activated.energy_end_kwh.iloc[-1]),
         "delivered_service_kwh": float(activated.delivered_kw.clip(lower=0).sum() * study.dt_hours),
         "unserved_service_kwh": float(activated.unserved_service_kw.sum() * study.dt_hours),
+        "unserved_auxiliary_kwh": float(activated.unserved_auxiliary_kw.sum() * study.dt_hours),
+        "activation_delivery_status": str(
+            services.loc[scenario["commitment_id"], "delivery_status"]
+        ),
     }
     try:
         recovery = optimize_dispatch(

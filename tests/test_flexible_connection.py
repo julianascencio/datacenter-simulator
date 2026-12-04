@@ -196,6 +196,69 @@ def test_activation_cannot_consume_inventory_reserved_at_the_next_boundary():
     assert frame.unserved_service_kw.iloc[0] == 10
 
 
+def test_concurrent_activation_counts_shared_auxiliary_power_once_but_holds_future_energy():
+    battery = Battery(1000, 100, 100, 1, 1, 0, 1, 0.5)
+    held = commitment("held", 50, 50, end_slot=4, activation_hours=1)
+    active = commitment("active", 40, 40, end_slot=4, activation_hours=1)
+    ledger = compile_battery_reservations(
+        timeline(), battery, [held, active], asset_id="bess", auxiliary_kw=10
+    )
+    assert len(ledger.accepted_ids) == 2  # 50 + 40 + one shared 10 = 100 kW.
+    frame, services = replay_reserved_activation(
+        ledger, "active", [40], start_slot=0, initial_energy_kwh=500, dt_hours=1
+    )
+    row = frame.iloc[0]
+    assert row.delivered_kw == 40
+    assert row.discharge_kw == 50
+    assert row.auxiliary_served_kw == 10
+    assert row.energy_end_kwh == 450
+    assert row.protected_other_energy_kwh == 60  # held 50 + its FUTURE 10 kWh auxiliaries.
+    assert services.loc["active", "delivery_status"] == "delivered"
+    assert pd.isna(services.loc["held", "delivered_bus_kwh"])
+    assert (
+        row.external_bus_supply_kw + row.discharge_kw == row.delivered_kw + row.auxiliary_served_kw
+    )
+    assert row.inventory_balance_error_kwh == pytest.approx(0)
+
+
+@pytest.mark.parametrize(
+    "target,efficiency,unserved_auxiliary,loss", [(0, 1, 3, 0), (10, 0.5, 4, 1)]
+)
+def test_low_soc_auxiliary_shortfall_is_explicit_and_never_reported_delivered(
+    target, efficiency, unserved_auxiliary, loss
+):
+    battery = Battery(100, 20, 20, 1, efficiency, 0, 1, 0.5)
+    active = commitment("active", 10, 10, activation_hours=1)
+    ledger = compile_battery_reservations(
+        timeline(), battery, [active], asset_id="bess", auxiliary_kw=5
+    )
+    frame, services = replay_reserved_activation(
+        ledger, "active", [target], start_slot=0, initial_energy_kwh=2, dt_hours=1
+    )
+    row = frame.iloc[0]
+    assert row.delivered_kw == 0
+    assert row.unserved_service_kw == target
+    assert row.unserved_auxiliary_kw == unserved_auxiliary
+    assert row.auxiliary_served_kw == 5 - unserved_auxiliary
+    assert row.battery_loss_kw == loss
+    assert row.energy_end_kwh == 0
+    assert services.loc["active", "delivery_status"] == "shortfall"
+    assert services.loc["active", "unserved_auxiliary_kwh"] == unserved_auxiliary
+    assert (
+        row.external_bus_supply_kw + row.discharge_kw
+        == row.delivered_kw + row.auxiliary_served_kw + row.charge_kw + row.curtailed_kw
+    )
+    assert (
+        row.energy_start_kwh + row.external_bus_supply_kw
+        == row.energy_end_kwh
+        + row.delivered_kw
+        + row.auxiliary_served_kw
+        + row.battery_loss_kw
+        + row.curtailed_kw
+    )
+    assert row.inventory_balance_error_kwh == pytest.approx(0)
+
+
 def test_reserve_inventory_is_available_at_start_not_created_during_activation():
     idx = timeline(3)
     battery = Battery(100, 100, 100, 1, 1, 0, 1, 0)
