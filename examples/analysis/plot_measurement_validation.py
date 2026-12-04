@@ -22,6 +22,8 @@ print(study["raw"].to_string(index=False))
 print(study["summary"]["response"])
 
 # %%
+# Step 1: Compare held-out energy at each boundary
+# -----------------------------------------------
 # Held-out observations never enter the calibration fit. The corrected facility
 # estimate still misses extra auxiliaries, revealing an actionable model gap.
 raw = study["raw"].query("role == 'validation'")
@@ -34,6 +36,8 @@ ax.set(ylabel="J / completed task", title="Separate nested measurement boundarie
 ax.legend()
 
 # %%
+# Step 2: Assess timing from the original point capture
+# ----------------------------------------------------
 # The synthetic step has 100 ms delay and 100 ms ramp. The response assessment
 # uses declared onset/rise/tracking tolerances and acquisition uncertainty.
 criteria, trace = synthetic_response()
