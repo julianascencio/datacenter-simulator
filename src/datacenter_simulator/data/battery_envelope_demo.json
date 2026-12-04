@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "description": "Synthetic nominal, hot and aged BESS backup comparison; no vendor ratings or lifetime predictions",
+  "sources": [
+    {"url": "https://bess.courses/courses/powering-ai-data-centers/", "role": "Public syllabus motivates duty screening; no paid materials or equipment values used"},
+    {"url": "https://bess.courses/articles/sizing-bess-for-ai-data-center-load-ramps/", "role": "Public sizing context; all numerical maps below are independently declared synthetic assumptions"},
+    {"url": "https://github.com/NatLabRockies/BLAST-Lite", "role": "Optional future evidence-specific ageing adapter; not executed or reproduced here"}
+  ],
+  "envelope": {
+    "temperatures_c": [20, 45],
+    "state_of_health": [0.6, 1.0],
+    "points": [
+      [
+        {"capacity_kwh": 60, "charge_kw": 25, "discharge_kw": 25, "charge_efficiency": 0.95, "discharge_efficiency": 0.95, "auxiliary_kw": 0.2},
+        {"capacity_kwh": 100, "charge_kw": 25, "discharge_kw": 25, "charge_efficiency": 0.95, "discharge_efficiency": 0.95, "auxiliary_kw": 0.2}
+      ],
+      [
+        {"capacity_kwh": 54, "charge_kw": 12, "discharge_kw": 12, "charge_efficiency": 0.9, "discharge_efficiency": 0.9, "auxiliary_kw": 1},
+        {"capacity_kwh": 90, "charge_kw": 12, "discharge_kw": 12, "charge_efficiency": 0.9, "discharge_efficiency": 0.9, "auxiliary_kw": 1}
+      ]
+    ],
+    "provenance": {"source": "Repository-authored synthetic fixture", "configuration": "Illustrative 100 kWh battery, external converter bus and separate auxiliaries", "kind": "illustrative", "boundary": "component", "relative_uncertainty": null},
+    "applicability": "Synthetic conventional battery demonstration only; chemistry/product applicability unassessed",
+    "minimum_valid_interval_s": 1,
+    "minimum_soc": 0.1,
+    "maximum_soc": 0.9,
+    "ratings_basis": "absolute_including_temperature_and_health"
+  },
+  "profile": {"start": "2026-01-01T00:00:00+00:00", "dt_hours": 1, "demand_kw": [20, 20, 20, 20, 20, 20, 20, 20], "generation_kw": [0, 0, 0, 0, 0, 0, 0, 0], "grid_limit_kw": [0, 0, 0, 0, 0, 0, 0, 0]},
+  "scenarios": [
+    {"name": "nominal", "temperature_c": 20, "state_of_health": 1.0, "initial_energy_kwh": 90},
+    {"name": "hot", "temperature_c": 45, "state_of_health": 1.0, "initial_energy_kwh": 90},
+    {"name": "aged", "temperature_c": 20, "state_of_health": 0.6, "initial_energy_kwh": 90}
+  ]
+}
