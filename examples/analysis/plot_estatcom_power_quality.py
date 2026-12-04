@@ -33,7 +33,7 @@ for name, result in study.cases.items():
     selected = f.time_s <= 15
     axes[0].plot(f.time_s[selected], f.pcc_p_mw[selected], label=name)
     axes[1].plot(f.time_s[selected], f.voltage_pu[selected])
-axes[0].set(ylabel="Original-grid PCC power [MW]", title="Synthetic load, 200 MVA base, SCR 4")
+axes[0].set(ylabel="Interval-mean PCC power [MW]", title="Synthetic load, 200 MVA base, SCR 4")
 axes[0].legend(fontsize=8)
 axes[1].set(xlabel="Interval start [s]", ylabel="Balanced PCC voltage [pu]")
 
@@ -48,7 +48,7 @@ axes[0].plot(f.time_s, f.energy_end_mj)
 axes[0].axhline(45.2, linestyle="--", color="gray")
 axes[0].axhline(406.8, linestyle="--", color="gray")
 axes[0].set(xlabel="Interval start [s]", ylabel="Interval-end energy [MJ]", title="452 MJ nominal")
-axes[1].plot(f.time_s, f.support_p_mw, label="P injection [MW]")
+axes[1].plot(f.time_s, f.support_p_mw, label="Mean P injection [MW]")
 axes[1].plot(f.time_s, f.support_q_mvar, label="Q injection [Mvar]")
 axes[1].set(xlabel="Interval start [s]", title="Negative Q absorbs reactive power")
 axes[1].legend()

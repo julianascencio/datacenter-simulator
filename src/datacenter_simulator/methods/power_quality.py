@@ -5,12 +5,13 @@ Voltage excursion is reported in pu; it is never labelled Pst.
 """
 
 from dataclasses import dataclass, replace
-from math import exp, isfinite, sqrt
+from math import isfinite, sqrt
 
 import numpy as np
 import pandas as pd
 from scipy.optimize import brentq
 
+from datacenter_simulator.methods.power_smoothing import integrate_smoothing_interval
 from datacenter_simulator.models.devices import finite
 from datacenter_simulator.models.power_quality import EStatcom, WeakGrid
 
@@ -125,10 +126,11 @@ def simulate_power_quality(
 ) -> PowerQualityResult:
     """Replay no support, Q-only STATCOM (zero energy), or finite E-STATCOM.
 
-    Exact first-order smoothing of held load; SOC bias restores inventory
-    towards initial SOC. P is clipped by AC power and interval energy, then
-    Q receives the remaining MVA circle. Positive P discharges storage.
-    Response is ideal within an interval; no converter delay is represented.
+    Held-load filter endpoints are analytic; storage powers/losses are interval
+    averages from event-resolved integration. Instantaneous active peaks reserve
+    the MVA headroom for the interval-held reactive command. PCC voltage uses
+    interval-average P/Q and does not resolve within-interval voltage extrema.
+    Positive P discharges storage. Converter response remains ideal.
     """
     dt = validate_power_profile(profile)
     profile = profile[["time_s", "load_mw", "load_mvar"]].astype(float)
@@ -143,25 +145,18 @@ def simulate_power_quality(
         start = energy
         p = q = loss = requested = 0.0
         p_limited = q_limited = False
+        filter_start = filtered
+        peak_discharge = peak_charge = unmet = 0.0
         if c is not None:
-            filtered += (1 - exp(-dt / c.smoothing_tau_s)) * (load - filtered)
-            requested = load - filtered + (energy - initial) / c.recovery_tau_s
-            discharge = max(0.0, energy - c.minimum_soc * c.nominal_energy_mj)
-            charge = max(0.0, c.maximum_soc * c.nominal_energy_mj - energy)
-            p = float(
-                np.clip(
-                    requested,
-                    -min(c.active_limit_mw, charge / (c.charge_efficiency * dt)),
-                    min(c.active_limit_mw, discharge * c.discharge_efficiency / dt),
-                )
-            )
-            p_limited = abs(p - requested) > 1e-8
-            q_limit = sqrt(max(0.0, c.rating_mva**2 - p**2))
+            step = integrate_smoothing_interval(load, filtered, energy, initial, dt, c)
+            filtered, energy = step.filter_end_mw, step.energy_end_mj
+            p, loss, requested = step.support_mean_mw, step.loss_mean_mw, step.request_mean_mw
+            peak_discharge, peak_charge = step.peak_discharge_mw, step.peak_charge_mw
+            unmet = step.unmet_smoothing_mj
+            p_limited = unmet > 1e-8
+            peak_active = max(peak_discharge, peak_charge)
+            q_limit = sqrt(max(0.0, c.rating_mva**2 - peak_active**2))
             q = _reactive_dispatch(grid, load - p, reactive, q_limit, c)
-            loss = max(p, 0) * (1 / c.discharge_efficiency - 1) + max(-p, 0) * (
-                1 - c.charge_efficiency
-            )
-            energy -= (p + loss) * dt
         solution = solve_pcc(grid, load - p, reactive - q)
         v = abs(solution.voltage_pu)
         if c is not None:
@@ -179,6 +174,12 @@ def simulate_power_quality(
                 "support_p_mw": p,
                 "support_q_mvar": q,
                 "requested_p_mw": requested,
+                "filter_start_mw": filter_start,
+                "filter_end_mw": filtered,
+                "support_peak_discharge_mw": peak_discharge,
+                "support_peak_charge_mw": peak_charge,
+                "unmet_smoothing_mj": unmet,
+                "converter_peak_mva": abs(complex(max(peak_discharge, peak_charge), q)),
                 "converter_mva": abs(complex(p, q)),
                 "energy_start_mj": start,
                 "energy_end_mj": energy,
@@ -198,7 +199,8 @@ def simulate_power_quality(
             "converter_loss_mwh": float(frame.converter_loss_mw.sum() * dt / 3600),
             "p_limited_fraction": float(frame.p_limited.mean()),
             "q_limited_fraction": float(frame.q_limited.mean()),
-            "converter_peak_mva": float(frame.converter_mva.max()),
+            "converter_peak_mva": float(frame.converter_peak_mva.max()),
+            "unmet_smoothing_mj": float(frame.unmet_smoothing_mj.sum()),
             "energy_swing_mj": float(
                 max(initial, frame.energy_end_mj.max()) - min(initial, frame.energy_end_mj.min())
             ),
