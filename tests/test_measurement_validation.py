@@ -1,5 +1,6 @@
 """Independent arithmetic, held-out evidence and acquisition failure fixtures."""
 
+import json
 from dataclasses import replace
 
 import numpy as np
@@ -138,15 +139,15 @@ def response():
     return criteria, trace
 
 
-def test_held_intervals_and_point_integrals_have_independent_units():
+def test_complete_interval_averages_and_point_integrals_have_independent_units():
     trace = MeterTrace(
         capture(interpretation="interval_average", gap=10),
         pd.DataFrame(
             {"timestamp": [stamp(0), stamp(10)], "duration_s": [10, 10], "power_kw": [2, 4]}
         ),
     )
-    result = integrate_meter(trace, stamp(5), stamp(15))
-    assert result["energy_kwh"] == pytest.approx((2 * 5 + 4 * 5) / 3600)
+    result = integrate_meter(trace, stamp(0), stamp(20))
+    assert result["energy_kwh"] == pytest.approx((2 * 10 + 4 * 10) / 3600)
     assert result["coverage"] == 1
     linear = MeterTrace(
         capture(gap=10), pd.DataFrame({"timestamp": [stamp(0), stamp(10)], "power_kw": [0, 10]})
@@ -379,3 +380,204 @@ def test_signed_downward_response_and_uncertain_threshold():
     assert (
         assess_response(borderline, trace)["checks"]["command_delay_s"] == "insufficient_evidence"
     )
+
+
+@pytest.mark.parametrize("start,end", [(0, 5), (5, 10), (5, 15), (0, 15), (5, 20)])
+def test_clipped_interval_averages_cannot_establish_exact_window_energy(start, end):
+    # The first ten-second 1 kW average is compatible with 0 kW for five
+    # seconds then 2 kW for five seconds, or the reverse. Either half is unknown.
+    trace = MeterTrace(
+        capture(interpretation="interval_average", gap=10),
+        pd.DataFrame(
+            {"timestamp": [stamp(0), stamp(10)], "duration_s": [10, 10], "power_kw": [1, 2]}
+        ),
+    )
+    result = integrate_meter(trace, stamp(start), stamp(end))
+    assert result["status"] == "insufficient_evidence"
+    assert "clips an interval average" in result["reason"]
+    assert result["energy_kwh"] is result["uncertainty_kwh"] is None
+
+
+def test_signed_interval_energy_cannot_cancel_reading_uncertainty():
+    trace = MeterTrace(
+        replace(capture(interpretation="interval_average", gap=10), relative_uncertainty=0.1),
+        pd.DataFrame(
+            {"timestamp": [stamp(0), stamp(10)], "duration_s": [10, 10], "power_kw": [10, -10]}
+        ),
+    )
+    result = integrate_meter(trace, stamp(0), stamp(20))
+    assert result["energy_kwh"] == 0
+    # Each reading can err in the same absolute direction by 1 kW for 10 s.
+    assert result["uncertainty_kwh"] == pytest.approx(20 / 3600)
+
+
+def test_zero_crossing_linear_trace_bounds_original_reading_errors():
+    trace = MeterTrace(
+        replace(capture(gap=10), relative_uncertainty=0.1),
+        pd.DataFrame({"timestamp": [stamp(0), stamp(10)], "power_kw": [10, -10]}),
+    )
+    result = integrate_meter(trace, stamp(0), stamp(10))
+    assert result["energy_kwh"] == 0
+    # Original endpoints could both have +1 kW error; their linear error is
+    # then +1 kW everywhere. No assumed fixed-gain cancellation is justified.
+    assert result["uncertainty_kwh"] == pytest.approx(10 / 3600)
+
+
+def test_calibration_rejects_changed_model_even_with_same_hardware_and_scope():
+    run, traces, predictions = campaign()
+    artifact = calibrate_boundary(run, validate_campaign(run, traces, predictions), "facility")
+    assert artifact.model_reference == "synthetic model-v1"
+    changed = [
+        replace(p, model_reference="corrected-model-v2")
+        if p.point_id == "facility" and p.window_id == "held-out"
+        else p
+        for p in predictions
+    ]
+    with pytest.raises(ValueError, match="model_reference mismatch"):
+        validate_campaign(run, traces, changed, calibration=artifact)
+
+
+def test_calibration_requires_unique_windows_from_one_originating_model():
+    run, traces, predictions = campaign()
+    training_run = replace(run, windows=tuple(replace(w, role="calibration") for w in run.windows))
+    changed = [
+        replace(p, model_reference="different-model")
+        if p.point_id == "facility" and p.window_id == "held-out"
+        else p
+        for p in predictions
+    ]
+    with pytest.raises(ValueError, match="one originating model_reference"):
+        calibrate_boundary(
+            training_run, validate_campaign(training_run, traces, changed), "facility"
+        )
+    report = validate_campaign(run, traces, predictions)
+    duplicate = pd.concat(
+        [report, report.loc[(report.point_id == "facility") & (report.role == "calibration")]]
+    )
+    duplicate.attrs = report.attrs.copy()
+    with pytest.raises(ValueError, match="unique calibration windows"):
+        calibrate_boundary(run, duplicate, "facility")
+
+
+def test_total_rejects_other_manifest_even_when_ids_and_windows_match():
+    run, traces, predictions = campaign()
+    report = validate_campaign(run, traces, predictions)
+    other = replace(
+        run,
+        points=tuple(
+            replace(p, scope_id="different-site") if p.id == "facility" else p for p in run.points
+        ),
+    )
+    with pytest.raises(ValueError, match="different or unknown manifest"):
+        nonoverlapping_total(other, report, "train", ("facility",))
+    report.attrs.clear()
+    with pytest.raises(ValueError, match="different or unknown manifest"):
+        nonoverlapping_total(run, report, "train", ("facility",))
+
+
+@pytest.mark.parametrize("alteration", ["scope", "duplicate", "nan"])
+def test_total_requires_exact_unique_finite_selected_channels(alteration):
+    run, traces, predictions = campaign()
+    # Explicitly declare separate scopes, so parent/child rejection is not the
+    # reason these malformed evidence rows fail.
+    run = replace(run, points=tuple(replace(p, parent_id=None) for p in run.points))
+    report = validate_campaign(run, traces, predictions)
+    assert nonoverlapping_total(run, report, "train", ("board", "server")) == pytest.approx(
+        3 / 3600
+    )
+    chosen = (report.window_id == "train") & (report.point_id == "server")
+    if alteration == "scope":
+        report.loc[chosen, "scope_id"] = "another-server"
+    elif alteration == "duplicate":
+        original = report.loc[(report.window_id == "train") & (report.point_id == "board")].iloc[0]
+        for column in ("point_id", "scope_id", "boundary", "energy_kwh"):
+            report.loc[chosen, column] = original[column]
+    else:
+        report.loc[chosen, "energy_kwh"] = np.nan
+    with pytest.raises(ValueError, match="scope|unique|finite"):
+        nonoverlapping_total(run, report, "train", ("board", "server"))
+
+
+def near_threshold_response(*, reaches_target=True):
+    criteria, original = response()
+    t = np.arange(-100, 251) / 100
+    peak = 10 if reaches_target else 1.03
+    p = np.interp(t, [-1, 0, 0.1, 0.5, 0.6, 2, 2.1, 2.5], [0, 0, 1.03, 1.03, peak, peak, 0, 0])
+    trace = MeterTrace(
+        replace(original.capture, absolute_uncertainty_kw=0.04),
+        pd.DataFrame({"timestamp": [stamp(s) for s in t], "power_kw": p}),
+    )
+    return replace(criteria, max_delay_s=0.2, max_rise_s=1, max_settling_s=0.8), trace
+
+
+def test_amplitude_uncertainty_can_make_apparently_fast_onset_unresolved():
+    criteria, trace = near_threshold_response()
+    result = assess_response(criteria, trace)
+    assert result["status"] == "insufficient_evidence"
+    assert result["checks"]["command_delay_s"] == "insufficient_evidence"
+    assert result["metrics"]["command_delay_s"] == pytest.approx(1 / 10.3, abs=1e-8)
+    bounds = result["metrics"]["timing_bounds_s"]["command_delay_s"]
+    # Response-minus-baseline error is bounded by 0.08 kW. Early crossing:
+    # 0.92/10.3; latest crossing: 0.5 + (1.08-1.03)/89.7. Add one 10 ms gap.
+    assert bounds["lower"] == pytest.approx(0.92 / 10.3 - 0.01, abs=1e-8)
+    assert bounds["upper"] == pytest.approx(0.5 + 0.05 / 89.7 + 0.01, abs=1e-8)
+    physical = trace.samples.copy()
+    times = (physical.timestamp - ORIGIN).dt.total_seconds()
+    physical.power_kw += np.where(times < 0, 0.04, -0.04)
+    admissible = MeterTrace(replace(trace.capture, absolute_uncertainty_kw=0), physical)
+    actual = assess_response(criteria, admissible)
+    assert actual["checks"]["command_delay_s"] == "fail"
+    assert bounds["lower"] <= actual["metrics"]["command_delay_s"] <= bounds["upper"]
+
+
+def test_unwitnessed_crossing_uses_null_bound_and_strict_json():
+    criteria, trace = near_threshold_response(reaches_target=False)
+    result = assess_response(criteria, trace)
+    assert result["metrics"]["timing_bounds_s"]["command_delay_s"]["upper"] is None
+    assert result["checks"]["command_delay_s"] == "insufficient_evidence"
+    assert result["checks"]["sustained_tracking"] == "fail"
+    json.dumps(result, allow_nan=False)
+
+
+@pytest.mark.parametrize("endpoint_kw", [105, 5])
+def test_activation_left_limit_cannot_hide_final_spike_or_lost_tracking(endpoint_kw):
+    criteria, original = response()
+    t = np.arange(-100, 251) / 100
+    p = 5 + np.interp(t, [-1, 0.1, 0.2, 2, 2.1, 2.5], [0, 0, 10, 10, 0, 0])
+    p[t == 2] = endpoint_kw
+    trace = MeterTrace(
+        original.capture, pd.DataFrame({"timestamp": [stamp(s) for s in t], "power_kw": p})
+    )
+    result = assess_response(criteria, trace)
+    assert result["status"] == "fail"
+    assert result["checks"]["sustained_tracking"] == "fail"
+    if endpoint_kw == 105:
+        # Linear interpolation is already 96 kW at 1.999 s while activation is on.
+        assert np.interp(1.999, t, p) == pytest.approx(96)
+        assert result["metrics"]["overshoot_fraction"] == pytest.approx(9)
+        assert result["checks"]["overshoot"] == "fail"
+    else:
+        assert result["metrics"]["minimum_sustained_fraction"] == 0
+    json.dumps(result, allow_nan=False)
+
+
+@pytest.mark.parametrize("direction", [1, -1])
+def test_linear_step_timing_bounds_include_amplitude_and_both_crossing_errors(direction):
+    criteria, trace = response()
+    trace.capture = replace(trace.capture, absolute_uncertainty_kw=0.02)
+    if direction == -1:
+        trace.samples.power_kw = 20 - trace.samples.power_kw
+        criteria = replace(criteria, target_delta_kw=-10)
+    result = assess_response(criteria, trace)
+    assert result["status"] == "pass"
+    bounds = result["metrics"]["timing_bounds_s"]
+    # 100 kW/s ramp; +/-0.04 kW change uncertainty moves each crossing 0.4 ms.
+    # Acquisition contributes 10 ms per crossing, twice for a rise-time difference.
+    assert bounds["command_delay_s"]["lower"] == pytest.approx(0.0996, abs=1e-8)
+    assert bounds["command_delay_s"]["upper"] == pytest.approx(0.1204, abs=1e-8)
+    assert bounds["rise_s"]["lower"] == pytest.approx(0.0592, abs=1e-8)
+    assert bounds["rise_s"]["upper"] == pytest.approx(0.1008, abs=1e-8)
+    assert bounds["settling_s"]["lower"] == pytest.approx(0.1846, abs=1e-8)
+    assert bounds["settling_s"]["upper"] == pytest.approx(0.2054, abs=1e-8)
+    assert bounds["recovery_s"]["lower"] == pytest.approx(0.0846, abs=1e-8)
+    assert bounds["recovery_s"]["upper"] == pytest.approx(0.1054, abs=1e-8)

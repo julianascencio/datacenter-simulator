@@ -1,6 +1,6 @@
 """
 Paired boundary evidence and transient acceptance
-================================================
+=================================================
 
 **Level:** Advanced | **Subject:** Independent measurement and held-out validation
 
@@ -23,7 +23,7 @@ print(study["summary"]["response"])
 
 # %%
 # Step 1: Compare held-out energy at each boundary
-# -----------------------------------------------
+# ------------------------------------------------
 # Held-out observations never enter the calibration fit. The corrected facility
 # estimate still misses extra auxiliaries, revealing an actionable model gap.
 raw = study["raw"].query("role == 'validation'")
@@ -37,7 +37,7 @@ ax.legend()
 
 # %%
 # Step 2: Assess timing from the original point capture
-# ----------------------------------------------------
+# -----------------------------------------------------
 # The synthetic step has 100 ms delay and 100 ms ramp. The response assessment
 # uses declared onset/rise/tracking tolerances and acquisition uncertainty.
 criteria, trace = synthetic_response()

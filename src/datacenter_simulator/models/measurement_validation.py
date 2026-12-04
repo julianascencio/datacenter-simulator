@@ -173,9 +173,11 @@ class BoundaryCalibration:
     evidence_digest: str
     source_run: str
     capture_identity: tuple[str, str, str]
+    model_reference: str
 
     def __post_init__(self) -> None:
         finite("gain", self.gain, strict=True)
+        text_id(self.model_reference)
         if not self.training_windows or not self.evidence_digest or not self.source_run:
             raise ValueError("calibration requires training windows and evidence provenance")
 
