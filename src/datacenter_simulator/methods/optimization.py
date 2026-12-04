@@ -81,6 +81,7 @@ def optimize_dispatch(
     require_served: bool = False,
     demand_options: tuple[DemandOption, ...] = (),
     required_groups: tuple[str, ...] = (),
+    storage_bounds: pd.DataFrame | None = None,
 ) -> OptimizedDispatch:
     """Optimize a declared common-bus boundary with mutually exclusive flow directions.
 
@@ -91,6 +92,11 @@ def optimize_dispatch(
     per candidate, one choice per required group, and nonoverlapping resources.
     Scheduling and battery dispatch are then genuinely joint. Exact terminal SOC
     and hard served-load constraints are opt-in, preserving existing defaults.
+    Optional storage_bounds reserves interval-specific power and energy for
+    other obligations. It must align exactly and contain charge_limit_kw,
+    discharge_limit_kw, minimum_energy_kwh and maximum_energy_kwh. These bounds
+    narrow the supplied Battery rating; they do not infer temperature efficiency.
+    Energy protection applies at both boundaries of every reserved interval.
     """
     _profiles(profiles, dt_hours)
     for name, value in (
@@ -127,6 +133,50 @@ def optimize_dispatch(
     limits = profiles.get("grid_limit_kw", pd.Series(grid_limit_kw, index=profiles.index)).to_numpy(
         dtype=float
     )
+    charge_limit = np.full(n, battery.max_charge_kw)
+    discharge_limit = np.full(n, battery.max_discharge_kw)
+    energy_floor = np.full(n, reserve * battery.capacity_kwh)
+    energy_ceiling = np.full(n, battery.maximum_soc * battery.capacity_kwh)
+    if storage_bounds is not None:
+        columns = [
+            "charge_limit_kw",
+            "discharge_limit_kw",
+            "minimum_energy_kwh",
+            "maximum_energy_kwh",
+        ]
+        if not storage_bounds.index.equals(profiles.index) or not set(columns) <= set(
+            storage_bounds
+        ):
+            raise ValueError("storage bounds need the exact timeline and all four bound columns")
+        values = storage_bounds[columns].to_numpy(dtype=float)
+        if not np.isfinite(values).all() or (values < 0).any():
+            raise ValueError("storage bounds must be finite and nonnegative")
+        charge_limit, discharge_limit, supplied_floor, supplied_ceiling = values.T
+        if (
+            (charge_limit > battery.max_charge_kw + 1e-9).any()
+            or (discharge_limit > battery.max_discharge_kw + 1e-9).any()
+            or (supplied_floor < battery.minimum_soc * battery.capacity_kwh - 1e-9).any()
+            or (supplied_ceiling > battery.maximum_soc * battery.capacity_kwh + 1e-9).any()
+        ):
+            raise ValueError("reserved bounds cannot expand the physical Battery envelope")
+        energy_floor = np.maximum(energy_floor, supplied_floor)
+        energy_ceiling = np.minimum(energy_ceiling, supplied_ceiling)
+        if (energy_floor > energy_ceiling).any() or not energy_floor[
+            0
+        ] - 1e-9 <= initial <= energy_ceiling[0] + 1e-9:
+            raise ValueError("initial inventory or reserved energy/headroom is infeasible")
+        # E[t] is the END of t and START of t+1: protect both neighboring intervals.
+        energy_floor[:-1] = np.maximum(energy_floor[:-1], energy_floor[1:])
+        energy_ceiling[:-1] = np.minimum(energy_ceiling[:-1], energy_ceiling[1:])
+        if (energy_floor > energy_ceiling).any():
+            raise ValueError("consecutive reserve intervals have incompatible inventory boundaries")
+        if (
+            terminal_soc_exact
+            and not energy_floor[-1] - 1e-9
+            <= terminal * battery.capacity_kwh
+            <= energy_ceiling[-1] + 1e-9
+        ):
+            raise ValueError("exact terminal inventory conflicts with reserved energy/headroom")
     if len(set(required_groups)) != len(required_groups):
         raise ValueError("required demand groups must be unique")
     if {option.group for option in demand_options} != set(required_groups):
@@ -141,10 +191,10 @@ def optimize_dispatch(
     lower, upper, cost = np.zeros(size), np.full(size, np.inf), np.zeros(size)
     integrality = np.zeros(size)
     upper[:n], upper[n : 2 * n] = limits, export_limit_kw
-    upper[2 * n : 3 * n], upper[3 * n : 4 * n] = battery.max_charge_kw, battery.max_discharge_kw
+    upper[2 * n : 3 * n], upper[3 * n : 4 * n] = charge_limit, discharge_limit
     lower[4 * n : 5 * n], upper[4 * n : 5 * n] = (
-        reserve * battery.capacity_kwh,
-        battery.maximum_soc * battery.capacity_kwh,
+        energy_floor,
+        energy_ceiling,
     )
     lower[5 * n - 1] = max(lower[5 * n - 1], terminal * battery.capacity_kwh)
     if terminal_soc_exact:
@@ -191,10 +241,10 @@ def optimize_dispatch(
             lo[n + t] = hi[n + t] = 0
         else:
             lo[n + t] = hi[n + t] = initial
-        a[2 * n + t, [2 * n + t, 7 * n + t]] = [1, -battery.max_charge_kw]
+        a[2 * n + t, [2 * n + t, 7 * n + t]] = [1, -charge_limit[t]]
         hi[2 * n + t] = 0
-        a[3 * n + t, [3 * n + t, 7 * n + t]] = [1, battery.max_discharge_kw]
-        hi[3 * n + t] = battery.max_discharge_kw
+        a[3 * n + t, [3 * n + t, 7 * n + t]] = [1, discharge_limit[t]]
+        hi[3 * n + t] = discharge_limit[t]
         a[4 * n + t, [t, 8 * n + t]] = [1, -limits[t]]
         hi[4 * n + t] = 0
         a[5 * n + t, [n + t, 8 * n + t]] = [1, export_limit_kw]
