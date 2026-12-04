@@ -1,6 +1,6 @@
 """
 Which service loses headroom when a rectifier supplies VARs?
-===========================================================
+============================================================
 
 **Level:** Intermediate
 

@@ -36,7 +36,7 @@ export is restricted to the declared battery's remaining deliverability after
 the mandatory DC load. No flexible workload entitlement is created here.
 
 Capacity and algebraic feasibility
----------------------------------
+----------------------------------
 
 The shared ``ACConverterEnvelope`` evaluates
 
@@ -66,7 +66,7 @@ or fault-ride-through model. Nonzero reactive capability supplies no active ener
 ``current_limit_a=None`` is an explicit legacy mode with only the MVA constraint.
 
 Inputs, outputs and offline replay
----------------------------------
+----------------------------------
 
 Inputs are a DataFrame with ``time_s,dc_load_kw,dc_voltage_v,q_request_mvar``.
 Optional columns are ``storage_request_kw`` (default zero), ``available_fraction``
