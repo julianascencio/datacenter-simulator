@@ -14,6 +14,7 @@ from datacenter_simulator.analysis.infrastructure import export_infrastructure_s
 from datacenter_simulator.analysis.power_architecture import export_power_architecture_study
 from datacenter_simulator.analysis.power_quality import export_power_quality_study
 from datacenter_simulator.analysis.scada import export_scada_model
+from datacenter_simulator.analysis.site_selection import export_siting_study
 from datacenter_simulator.analysis.speed_to_power import export_speed_power_study
 from datacenter_simulator.analysis.telemetry import export_telemetry_study
 from datacenter_simulator.analysis.wyoming import export_wyoming_study
@@ -99,3 +100,5 @@ export_faraday_study(Path(__file__).parent / "_static" / "lab" / "faraday")
 export_power_quality_study(Path(__file__).parent / "_static" / "lab" / "power-quality")
 
 export_speed_power_study(Path(__file__).parent / "_static" / "lab" / "speed-to-power")
+
+export_siting_study(Path(__file__).parent / "_static" / "lab" / "site-selection")

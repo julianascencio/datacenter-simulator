@@ -11,13 +11,14 @@ description = "Composable data center models for DC power, communications, cooli
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{name = "ASVA Consulting", email = "contacto@asvaconsulting.com"}]
-dependencies = ["numpy>=1.26", "pandas>=2.2", "plotly>=5.24", "scipy>=1.11", "jsonschema>=4.23"]
+dependencies = ["numpy>=1.26", "pandas>=2.2", "plotly>=5.24", "scipy>=1.11", "jsonschema>=4.23", "shapely>=2.0", "pyproj>=3.6"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.9", "mypy>=1.14", "pandas-stubs>=2.2", "build>=1.2"]
+dev = ["pytest>=8", "ruff>=0.9", "mypy>=1.14", "pandas-stubs>=2.2", "build>=1.2", "requests>=2.31", "openpyxl>=3.1", "pyarrow>=16", "defusedxml>=0.7", "rasterio>=1.4", "httpx>=0.28,<1"]
 docs = ["sphinx>=8", "sphinx-gallery>=0.18", "pydata-sphinx-theme>=0.16", "matplotlib>=3.8", "pvlib>=0.11"]
 
 edi = ["energy-data-retrieval==0.1.0; python_version >= '3.12'"]
+site-selection = ["requests>=2.31", "openpyxl>=3.1", "pyarrow>=16", "defusedxml>=0.7", "rasterio>=1.4"]
 solar = ["pvlib>=0.11"]
 benchmarks = ["pypsa>=0.35"]
 gpu = ["nvidia-ml-py>=12.560"]
@@ -32,10 +33,11 @@ datacenter-noise = "datacenter_simulator.analysis.acoustics:main"
 datacenter-cfd-accuracy = "datacenter_simulator.analysis.cfd_accuracy:main"
 datacenter-cfd = "datacenter_simulator.analysis.cfd:main"
 datacenter-telemetry = "datacenter_simulator.analysis.telemetry:main"
+datacenter-site-selection = "datacenter_simulator.analysis.site_selection:main"
 datacenter-speed-power = "datacenter_simulator.analysis.speed_to_power:main"
 
 [tool.setuptools.package-data]
-datacenter_simulator = ["py.typed", "utilities/report.html", "utilities/engineering.html", "utilities/grid_management.html", "utilities/scada.html", "utilities/design.html", "utilities/cfd.html", "utilities/acoustics.html", "data/*.csv", "data/*.json", "data/*.txt"]
+datacenter_simulator = ["py.typed", "utilities/report.html", "utilities/site_selection.html", "utilities/engineering.html", "utilities/grid_management.html", "utilities/scada.html", "utilities/design.html", "utilities/cfd.html", "utilities/acoustics.html", "data/*.csv", "data/*.json", "data/*.txt"]
 
 [tool.ruff]
 line-length = 100
