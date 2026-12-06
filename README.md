@@ -71,6 +71,28 @@ python -m pip install -e '.[solar,benchmarks]'  # pvlib and independent PyPSA ch
 
 See the [installation guide](https://julianascencio.github.io/datacenter-simulator/user_guide/installation.html) for an isolated environment and development setup.
 
+## Windows RTX 4090 benchmark kit
+
+Collect controlled inference evidence with the existing GPU Lab NVML collector
+and PR #60's measurement validation framework. Native Windows scripts prepare an
+isolated Python environment, collect repeated digits or local language-model
+inference windows, fit a calibration-only J/completed-task model, then assess
+later held-out runs. Raw traces, completed-task accounting, configuration/model
+hashes and failed windows are preserved. Independent meters require matching
+physical boundaries, documented uncertainty and clock alignment.
+
+```powershell
+.\scripts\windows\Setup-RTX4090.ps1
+.\scripts\windows\Invoke-RTX4090Benchmark.ps1 -Profile digits
+```
+
+[Exact Windows instructions](scripts/windows/README.md) ·
+[Measurement and meter protocol](docs/user_guide/windows_gpu_benchmark.rst) ·
+[Offline synthetic gallery](examples/gpu_lab/plot_windows_benchmark.py)
+
+The kit contains no measured RTX 4090 results. Hardware collection is opt-in;
+NVML held-out repeat prediction does not independently establish meter accuracy.
+
 ## Speed to power: energy cost versus earlier AI compute
 
 Integrate Newkirk et al., [arXiv:2611.17098v1](https://arxiv.org/abs/2611.17098v1):

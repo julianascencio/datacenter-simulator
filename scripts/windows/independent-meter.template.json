@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "evidence_kind": null,
+  "independent_of_nvml": null,
+  "meter_model": null,
+  "meter_serial": null,
+  "calibration_reference": null,
+  "calibration_date": null,
+  "calibration_valid_until": null,
+  "metrology_scope": null,
+  "uncertainty_basis": null,
+  "clock_alignment": null,
+  "measurement_scope_description": null,
+  "raw_sha256": null,
+  "file": "meter.csv",
+  "capture": {
+    "point_id": "independent-board",
+    "interpretation": null,
+    "max_gap_s": null,
+    "clock_uncertainty_s": null,
+    "device_hash": null,
+    "firmware_hash": null,
+    "control_hash": null,
+    "bandwidth_hz": null,
+    "relative_uncertainty": null,
+    "absolute_uncertainty_kw": null,
+    "boundary": null,
+    "scope_id": null
+  }
+}

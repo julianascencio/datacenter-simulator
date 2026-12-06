@@ -23,6 +23,7 @@ small component examples before combining the models into a facility study.
    anthropic_gas
    engineering
    gpu_lab
+   windows_gpu_benchmark
    grid_management
    faraday
    infrastructure

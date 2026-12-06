@@ -22,10 +22,12 @@ solar = ["pvlib>=0.11"]
 benchmarks = ["pypsa>=0.35"]
 gpu = ["nvidia-ml-py>=12.560"]
 gpu-benchmark = ["nvidia-ml-py>=12.560", "zeus>=0.16,<0.17", "torch>=2.5", "scikit-learn>=1.5"]
+windows-benchmark = ["nvidia-ml-py>=12.560,<14", "torch==2.9.1+cu128", "scikit-learn==1.7.2", "transformers==4.57.1", "huggingface-hub>=0.34,<1", "safetensors>=0.4.3"]
 
 [project.scripts]
 datacenter-sim = "datacenter_simulator.cli:main"
 datacenter-gpu-lab = "datacenter_simulator.gpu_lab:main"
+datacenter-workstation = "datacenter_simulator.workstation_benchmark.__main__:main"
 datacenter-grid = "datacenter_simulator.analysis.wyoming:main"
 datacenter-design = "datacenter_simulator.analysis.design:main"
 datacenter-noise = "datacenter_simulator.analysis.acoustics:main"
