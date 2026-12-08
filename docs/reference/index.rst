@@ -17,6 +17,7 @@ page links to the implementation and documents units and model boundaries.
    power_quality
    speed_to_power
    power_siting
+   site_selection
    engineering
    gpu_lab
    communications

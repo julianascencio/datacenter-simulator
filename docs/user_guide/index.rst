@@ -21,6 +21,7 @@ small component examples before combining the models into a facility study.
    power_quality
    speed_to_power
    japan_power_siting
+   site_selection
    anthropic_gas
    engineering
    gpu_lab
