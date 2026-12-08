@@ -50,6 +50,7 @@ jobs:
           node tests/check_noise.cjs docs/_build/html/_static/lab/noise/noise-3d.html
           node tests/check_power_quality.cjs docs/_build/html/_static/lab/power-quality/power-quality.html
           node tests/check_faraday.cjs docs/_build/html/_static/lab/faraday/faraday-storage.html
+          node tests/check_site_selection.cjs docs/_build/html/_static/lab/site-selection/site-selection.html
           node tests/check_speed_to_power.cjs docs/_build/html/_static/lab/speed-to-power/speed-to-power.html
           node tests/check_bridge_capacity.cjs docs/_build/html/_static/lab/bridge-capacity/bridge-capacity.html
       - uses: actions/upload-artifact@v4
@@ -70,6 +71,7 @@ jobs:
             outputs/power-quality-browser
             outputs/speed-to-power-browser
             outputs/bridge-capacity-browser
+            outputs/site-selection-browser
       - name: Check whether Pages is configured for Actions
         id: pages-status
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

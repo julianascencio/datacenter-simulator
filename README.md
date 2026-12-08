@@ -102,6 +102,32 @@ inference replicas do not imply a connected training cluster or token throughput
 [Runnable gallery example](examples/analysis/plot_bridge_capacity.py) ·
 [API](docs/reference/bridge_capacity.rst)
 
+## Spain site selection
+
+Screen national demand-access nodes and bounded cadastral parcels with flood,
+Natura 2000, EDI project/weather and satellite evidence. The workbench keeps
+withdrawn capacity, stale prices and unresolved planning or fibre requirements
+visible. A 100 MW IT brief defaults to **143 MW required facility import**.
+
+```bash
+python -m pip install -e '.[site-selection]'
+datacenter-site-selection demo --output outputs/site_selection/demo
+# Actual sources; optional EDI and Orbital PV checkouts add upstream context:
+datacenter-site-selection spain --pilot boecillo --as-of 2026-12-04 \
+  --edi-checkout /path/to/energy-data-insights \
+  --output outputs/site_selection/boecillo
+datacenter-site-selection serve --data-dir outputs/site_selection/boecillo/inputs
+```
+
+Open `site-selection.html` for the map, shortlist, per-parcel evidence, project
+inventory, climate/cooling comparison and source register. Public examples are
+synthetic; live cadastral data and private upstream inventory remain in ignored
+local outputs. The published grid map is informative, not a connection offer.
+
+[Workflow, equations and source limits](docs/user_guide/site_selection.rst) ·
+[Runnable example](examples/analysis/plot_spain_site_selection.py) ·
+[API](docs/reference/site_selection.rst)
+
 ## Speed to power: energy cost versus earlier AI compute
 
 Integrate Newkirk et al., [arXiv:2611.17098v1](https://arxiv.org/abs/2611.17098v1):

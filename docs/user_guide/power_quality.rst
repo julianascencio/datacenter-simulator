@@ -94,23 +94,42 @@ includes ``z*|s|²/y`` losses; PCC power excludes upstream losses. Both swings
 are exported. No positive root raises an infeasibility error; sizing retains
 that case as failed. This is an algebraic solvability test, not stability proof.
 
-The sampled load filter starts at the first load and updates with
-``alpha=1-exp(-dt/tau)``. The filtered state at each interval end is used as the
-interval's held grid-power target. Requested injection is:
+The load filter starts at the first load. For a held load, its endpoint is
+analytic, but that endpoint is not used as the interval-average power:
 
 .. math::
 
-   P_{req}=P_{load}-P_{filtered}+(E-E_{initial})/\tau_{recovery}.
+   F(t)=P_{load}+(F_0-P_{load})e^{-t/\tau},\qquad
+   P_{req}(t)=P_{load}-F(t)+(E(t)-E_{initial})/\tau_{recovery}.
 
-Positive P discharges the capacitor into the PCC. Active power is limited by
-its rating, current energy, efficiency and duration before allocating Q.
+Adaptive integration (relative tolerance ``1e-9``, absolute tolerance ``1e-9``
+MJ on integrated states) computes requested/delivered support, directional
+conversion losses and storage inventory. Events stop integration at SOC bounds;
+the controller can resume charging/discharging only when its request points
+into the permitted inventory range. Power clipping is applied before integration.
+``unmet_smoothing_mj`` is the integral of the absolute undelivered smoothing
+request; it is not unserved IT energy. No load is intentionally shed here.
+
+Reported ``support_p_mw``, ``requested_p_mw`` and ``converter_loss_mw`` are
+**interval averages**. ``filter_start_mw`` and ``filter_end_mw`` are boundary
+states. Separate peak-charge/discharge fields retain within-interval ratings.
+Reactive power is held for an interval and uses the headroom remaining after
+its maximum absolute active support, preserving the MVA circle throughout it.
+The PCC power-flow and voltage results use interval-average P/Q: they cannot
+establish instantaneous voltage peaks at coarse resolution.
+
+For a 50 MW upward step with a 1 s filter, the first second delivers
+``50*(1-exp(-1)) = 31.606028 MJ`` before losses. Its ending support is only
+``50*exp(-1) = 18.393972 MW``. The independent replay is
+:doc:`../gallery/analysis/plot_smoother_interval_energy`.
+
 Reactive control solves the algebraic droop equation with remaining capacity:
 
 .. math::
 
    Q_{inj}=\operatorname{clip}\left(K_v(V_{ref}-|V|),
-                  -\sqrt{S_{rated}^2-P_{inj}^2},
-                   \sqrt{S_{rated}^2-P_{inj}^2}\right).
+                  -\sqrt{S_{rated}^2-P_{peak}^2},
+                   \sqrt{S_{rated}^2-P_{peak}^2}\right).
 
 Thus rising voltage commands less injection or more absorption. Low voltage
 commands injection. The converter uses **P priority** and an apparent-power
