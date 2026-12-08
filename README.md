@@ -71,6 +71,37 @@ python -m pip install -e '.[solar,benchmarks]'  # pvlib and independent PyPSA ch
 
 See the [installation guide](https://julianascencio.github.io/datacenter-simulator/user_guide/installation.html) for an isolated environment and development setup.
 
+## Japan: the business value of earlier power access
+
+Turn Japan's December 2026 power-aware data-centre siting news into a runnable
+**100 MW IT campus site-selection case**. Compare a delayed metropolitan
+connection, an earlier power-rich site, and constrained access supported by
+a **30 MW / 160 MWh battery**. Grid, construction and fibre dates determine
+when operating contribution begins. Hourly dispatch checks import limits,
+battery recharge and energy conservation before any site is economically ranked.
+
+```bash
+python -m datacenter_simulator.analysis.japan_power_siting --output outputs/japan-power-siting
+# Edit the exported assumptions and replay:
+python -m datacenter_simulator.analysis.japan_power_siting \
+  --inputs outputs/japan-power-siting/inputs.json --output outputs/japan-power-siting-replay
+```
+
+Open `japan-power-siting.html` for the offline interactive report. CSV exports
+include site comparisons, monthly cashflows, hourly dispatch and contribution,
+tariff and connection-delay sensitivities. The comparison calculates the
+additional site premium justified against a baseline over a common horizon.
+
+**All numerical site and financial inputs are illustrative.** The news and
+Japanese Cabinet Secretariat sources establish the policy context, not project
+tariffs, capacity offers or connection rights. NPV excludes common facility and
+compute capex; infeasible candidates retain their deficits and receive no
+operating revenue or ranked NPV.
+
+[Business case, equations and sources](docs/user_guide/japan_power_siting.rst) ·
+[Runnable gallery example](examples/analysis/plot_japan_power_siting.py) ·
+[API](docs/reference/power_siting.rst)
+
 ## Spain site selection
 
 Screen national demand-access nodes and bounded cadastral parcels with flood,

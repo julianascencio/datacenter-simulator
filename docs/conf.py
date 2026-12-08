@@ -11,6 +11,7 @@ from datacenter_simulator.analysis.design import export_design_study
 from datacenter_simulator.analysis.engineering import export_engineering_study
 from datacenter_simulator.analysis.faraday import export_faraday_study
 from datacenter_simulator.analysis.infrastructure import export_infrastructure_study
+from datacenter_simulator.analysis.japan_power_siting import export_japan_power_siting_study
 from datacenter_simulator.analysis.power_architecture import export_power_architecture_study
 from datacenter_simulator.analysis.power_quality import export_power_quality_study
 from datacenter_simulator.analysis.scada import export_scada_model
@@ -101,4 +102,5 @@ export_power_quality_study(Path(__file__).parent / "_static" / "lab" / "power-qu
 
 export_speed_power_study(Path(__file__).parent / "_static" / "lab" / "speed-to-power")
 
+export_japan_power_siting_study(Path(__file__).parent / "_static" / "lab" / "japan-power-siting")
 export_siting_study(Path(__file__).parent / "_static" / "lab" / "site-selection")
