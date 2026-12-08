@@ -11,7 +11,9 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import brentq
 
+from datacenter_simulator.methods.converter_capability import ac_capability_mva
 from datacenter_simulator.methods.power_smoothing import integrate_smoothing_interval
+from datacenter_simulator.models.active_rectifier import ACConverterEnvelope
 from datacenter_simulator.models.devices import finite
 from datacenter_simulator.models.power_quality import EStatcom, WeakGrid
 
@@ -147,20 +149,91 @@ def simulate_power_quality(
         p_limited = q_limited = False
         filter_start = filtered
         peak_discharge = peak_charge = unmet = 0.0
+        current_peak = 0.0
+        current_limited = False
         if c is not None:
             step = integrate_smoothing_interval(load, filtered, energy, initial, dt, c)
+            if c.ac_current_limit_a is not None or c.pq_priority == "q":
+                envelope = ACConverterEnvelope(c.rating_mva, grid.nominal_kv, c.ac_current_limit_a)
+                active_cap, q = c.active_limit_mw, 0.0
+                for _ in range(100):
+                    step = integrate_smoothing_interval(
+                        load, filtered, energy, initial, dt, replace(c, active_limit_mw=active_cap)
+                    )
+                    endpoints = (step.peak_discharge_mw, -step.peak_charge_mw)
+                    voltages = [
+                        abs(solve_pcc(grid, load - value, reactive - q).voltage_pu)
+                        for value in endpoints
+                    ]
+                    lowest_voltage = min(voltages)
+                    capacity = ac_capability_mva(envelope, lowest_voltage)
+                    peak = max(step.peak_discharge_mw, step.peak_charge_mw)
+                    if c.pq_priority == "p":
+                        next_cap = min(c.active_limit_mw, capacity)
+                        q_limit = sqrt(max(0.0, capacity**2 - min(peak, capacity) ** 2))
+                        next_q = _reactive_dispatch(
+                            grid, load - step.support_mean_mw, reactive, q_limit, c
+                        )
+                    else:
+                        mean_v = abs(
+                            solve_pcc(grid, load - step.support_mean_mw, reactive - q).voltage_pu
+                        )
+                        next_q = float(
+                            np.clip(
+                                c.voltage_gain_mvar_per_pu * (c.voltage_reference_pu - mean_v),
+                                -capacity,
+                                capacity,
+                            )
+                        )
+                        next_cap = min(c.active_limit_mw, sqrt(max(0.0, capacity**2 - next_q**2)))
+                    if max(abs(next_cap - active_cap), abs(next_q - q)) < 1e-8:
+                        break
+                    active_cap = 0.5 * (active_cap + next_cap)
+                    q = 0.5 * (q + next_q)
+                else:
+                    raise ValueError("E-STATCOM current/voltage capability did not converge")
+                current_peak = max(
+                    abs(complex(value, q)) * 1000 / (sqrt(3) * grid.nominal_kv * v)
+                    for value, v in zip(endpoints, voltages, strict=True)
+                )
+                if c.ac_current_limit_a is not None and current_peak > c.ac_current_limit_a + 1e-5:
+                    raise ValueError("E-STATCOM interval peak violates the solved current limit")
+                current_limited = (
+                    c.ac_current_limit_a is not None and capacity < c.rating_mva - 1e-7
+                )
             filtered, energy = step.filter_end_mw, step.energy_end_mj
             p, loss, requested = step.support_mean_mw, step.loss_mean_mw, step.request_mean_mw
             peak_discharge, peak_charge = step.peak_discharge_mw, step.peak_charge_mw
             unmet = step.unmet_smoothing_mj
             p_limited = unmet > 1e-8
             peak_active = max(peak_discharge, peak_charge)
-            q_limit = sqrt(max(0.0, c.rating_mva**2 - peak_active**2))
-            q = _reactive_dispatch(grid, load - p, reactive, q_limit, c)
+            if c.ac_current_limit_a is None and c.pq_priority == "p":
+                q_limit = sqrt(max(0.0, c.rating_mva**2 - peak_active**2))
+                q = _reactive_dispatch(grid, load - p, reactive, q_limit, c)
         solution = solve_pcc(grid, load - p, reactive - q)
         v = abs(solution.voltage_pu)
+        requested_q = 0.0
+        constraints = []
         if c is not None:
-            q_limited = abs(q - c.voltage_gain_mvar_per_pu * (c.voltage_reference_pu - v)) > 1e-7
+            requested_q = c.voltage_gain_mvar_per_pu * (c.voltage_reference_pu - v)
+            q_limited = abs(q - requested_q) > 1e-7
+            if p_limited:
+                constraints.append("active_power_or_energy")
+            if current_limited and (p_limited or q_limited):
+                constraints.append("ac_current")
+            if q_limited or (p_limited and c.pq_priority == "q"):
+                constraints.append("shared_pq_capacity")
+            if c.ac_current_limit_a is None and c.pq_priority == "p":
+                current_peak = max(
+                    abs(complex(value, q))
+                    * 1000
+                    / (
+                        sqrt(3)
+                        * grid.nominal_kv
+                        * abs(solve_pcc(grid, load - value, reactive - q).voltage_pu)
+                    )
+                    for value in (peak_discharge, -peak_charge)
+                )
         rows.append(
             {
                 "time_s": time,
@@ -174,6 +247,9 @@ def simulate_power_quality(
                 "support_p_mw": p,
                 "support_q_mvar": q,
                 "requested_p_mw": requested,
+                "requested_q_mvar": requested_q,
+                "unmet_q_mvar": requested_q - q,
+                "limiting_constraints": ";".join(constraints),
                 "filter_start_mw": filter_start,
                 "filter_end_mw": filtered,
                 "support_peak_discharge_mw": peak_discharge,
@@ -181,6 +257,9 @@ def simulate_power_quality(
                 "unmet_smoothing_mj": unmet,
                 "converter_peak_mva": abs(complex(max(peak_discharge, peak_charge), q)),
                 "converter_mva": abs(complex(p, q)),
+                "converter_current_a": abs(complex(p, q)) * 1000 / (sqrt(3) * grid.nominal_kv * v),
+                "converter_peak_current_a": current_peak,
+                "current_limited": current_limited,
                 "energy_start_mj": start,
                 "energy_end_mj": energy,
                 "converter_loss_mw": loss,
@@ -200,6 +279,7 @@ def simulate_power_quality(
             "p_limited_fraction": float(frame.p_limited.mean()),
             "q_limited_fraction": float(frame.q_limited.mean()),
             "converter_peak_mva": float(frame.converter_peak_mva.max()),
+            "converter_peak_current_a": float(frame.converter_peak_current_a.max()),
             "unmet_smoothing_mj": float(frame.unmet_smoothing_mj.sum()),
             "energy_swing_mj": float(
                 max(initial, frame.energy_end_mj.max()) - min(initial, frame.energy_end_mj.min())
