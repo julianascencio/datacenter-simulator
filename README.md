@@ -20,6 +20,14 @@ Created by **ASVA Consulting**, Data Center Simulator is a Python research platf
 
 The structure follows a modular separation of concerns. Equipment models, numerical methods, external data connectors, reference use cases, and plotting utilities are separate parts of the same Python package.
 
+## Open the facility workbench
+
+After installing this project with `python -m pip install .`, run `datacenter-workbench` to open the interactive facility simulator in a local browser. You can also use `python -m datacenter_simulator.workbench`. The Engineering Agents Windows office includes the same workbench under **Products → Data Center Simulator**.
+
+Choose a starting design, adjust the racks, workload, cooling plant, grid connection, on-site PV, battery and tariff, then run a 24-hour study. The results show peak meter demand, energy-weighted demand PUE, purchased energy cost, electrical shortfall and unmet cooling. **Save study** keeps the inputs, hourly results and model version in a workstation SQLite database. Select a saved baseline to compare designs or export the hourly series as CSV.
+
+Weather, PV output and rack utilization are illustrative hourly profiles. The battery starts half full and can finish at a different charge. The cost covers imported energy at a flat tariff. The simulation tracks requested load and reports shortages separately. Use the model assumptions in the interface when interpreting constrained cases. To select a study database explicitly, run `datacenter-workbench --database path/to/studies.sqlite3`.
+
 ## AI-assisted development and literature basis
 
 A substantial part of the code, documentation, examples, tests, and repository scaffolding is generated or drafted with AI assistance.

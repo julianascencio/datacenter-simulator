@@ -38,6 +38,7 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: /tmp/dc-browser/node_modules/playwright
         run: |
+          node tests/check_facility_workbench.cjs
           node tests/check_docs.cjs docs/_build/html
           node tests/check_report.cjs docs/_build/html/_static/lab/reference-lab.html
           node tests/check_engineering.cjs docs/_build/html/_static/lab/engineering-lab.html
