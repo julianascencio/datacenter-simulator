@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "description": "Offline synthetic connection/work/storage comparison. Every numerical value is an assumption, not operational evidence or a market rule.",
+  "sources": [
+    {"url": "https://github.com/julianascencio/energy-data-insights/issues/343", "role": "Connection-term evidence intake", "status": "No disclosed site contract imported; synthetic terms supplied below"},
+    {"url": "https://github.com/julianascencio/energy-data-insights/issues/339", "role": "Demand/supply evidence intake", "status": "No operational trace imported; exact synthetic interval-average profiles supplied below"},
+    {"url": "https://github.com/julianascencio/energy-data-insights/issues/342", "role": "Local connection evidence intake", "status": "No utility approval inferred"},
+    {"url": "https://www.weforum.org/publications/the-ai-energy-readiness-compass-aligning-ai-ambition-with-energy-system-realities", "role": "Qualitative flexibility motivation; demonstration percentages are not numerical defaults"},
+    {"url": "https://bess.courses/courses/powering-ai-data-centers/", "role": "Public syllabus motivates shared battery reservations; no paid materials used"},
+    {"url": "https://www.neso.energy/document/381741/download", "role": "Market-specific distinction between power range and energy volume; no eligibility/rules imported"}
+  ],
+  "profile": {
+    "start": "2026-01-01T00:00:00+00:00", "dt_hours": 1,
+    "base_it_kw": [10, 10, 10, 10, 10, 10, 10, 10],
+    "facility_auxiliary_kw": [0, 0, 0, 0, 0, 0, 0, 0],
+    "generation_kw": [0, 0, 0, 0, 0, 0, 0, 0],
+    "import_price": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+    "provenance": {"source": "Repository-authored synthetic profiles; EDI #339 intake pending", "configuration": "UTC interval-average IT, separate facility auxiliaries, generation at common bus, same-currency/kWh tariff", "kind": "illustrative", "boundary": "ac_input"}
+  },
+  "pue": 1.2,
+  "throughput_cost_per_kwh": 0.01,
+  "connection": {
+    "firm_import_kw": 50,
+    "events": [{"id": "constrained-window", "start_slot": 1, "end_slot": 3, "import_limit_kw": 20, "requested_reduction_kw": 16, "announced_slot": 0, "response_deadline_slot": 1, "recovery_end_slot": 8, "recovery_import_limit_kw": 45}],
+    "minimum_notice_hours": 1, "response_hours": 1,
+    "maximum_event_hours": 8, "maximum_total_event_hours": 8, "maximum_events": 2,
+    "allow_overlapping_events": false,
+    "activation_payment_per_kwh": 0.1, "delivery_shortfall_cost_per_kwh": 0.2,
+    "provenance": {"source": "Repository-authored assumed contract; EDI #343 intake pending", "configuration": "One synthetic 50 kW no-export connection; payments in the same unspecified currency as the tariff", "kind": "illustrative", "boundary": "ac_input"}
+  },
+  "jobs": [{
+    "id": "training-batch", "resource": "gpu-pool", "useful_units": 2,
+    "release_slot": 1, "deadline_slot": 8, "flexible": true,
+    "modes": [
+      {"name": "fast", "useful_units_per_hour": 1, "incremental_it_kw": 20, "quality_id": "same-declared-output", "provenance": {"source": "Synthetic work-rate assumption", "configuration": "Same useful output and quality; incremental IT above separate idle/base demand", "kind": "illustrative", "boundary": "component"}},
+      {"name": "eco", "useful_units_per_hour": 0.5, "incremental_it_kw": 6, "quality_id": "same-declared-output", "provenance": {"source": "Synthetic work-rate assumption, not a measured DVFS curve", "configuration": "Same useful output and quality; lower power, longer processing, lower total work energy", "kind": "illustrative", "boundary": "component"}}
+    ]
+  }],
+  "battery": {
+    "asset_id": "site-bess",
+    "limits": {"capacity_kwh": 100, "charge_kw": 25, "discharge_kw": 25, "charge_efficiency": 0.95, "discharge_efficiency": 0.95, "auxiliary_kw": 0.2},
+    "minimum_soc": 0.1, "maximum_soc": 0.9, "initial_soc": 0.8,
+    "provenance": {"source": "Synthetic nominal operating point from the battery-envelope example", "configuration": "Absolute capability at 20 C and SOH 1; auxiliaries separate; no further SOH multiplier", "kind": "illustrative", "boundary": "component"}
+  },
+  "commitments": [{
+    "id": "critical-backup", "asset_id": "site-bess", "service": "critical-backup",
+    "start_slot": 0, "end_slot": 8, "discharge_kw": 5, "charge_kw": 0,
+    "discharge_bus_kwh": 20, "charge_bus_kwh": 0, "activation_hours": 4,
+    "priority": 100, "exclusive_group": "",
+    "provenance": {"source": "Synthetic protected backup obligation", "configuration": "5 kW critical service for four hours plus battery auxiliaries; concurrent with economic/grid dispatch", "kind": "illustrative", "boundary": "ac_input"}
+  }],
+  "sensitivity": {"event_duration_hours": [1, 2, 4, 7], "duration_import_limit_kw": 15, "workload_flexible": [true, false], "bess_available": [true, false]},
+  "backup_stress": {"commitment_id": "critical-backup", "start_slot": 5, "target_kw": [5, 5], "note": "Independent backup capability stress from the combined schedule's actual SOC. Only declared critical service is assessed; this is not a full facility/workload outage simulation. Activated backup is unavailable while recharging; other commitments remain protected."}
+}
