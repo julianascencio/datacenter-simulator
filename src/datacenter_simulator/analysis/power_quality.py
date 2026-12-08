@@ -104,7 +104,8 @@ def export_power_quality_study(
         flicker.to_csv(output / "external_pst_input.csv", index=False)
         external.to_csv(output / "external_pst_summary.csv", index=False)
     scope = {
-        "model": "balanced quasi-static constant-PQ AC; ideal within-interval converter response",
+        "model": "balanced quasi-static AC at interval-average P/Q; ideal continuous support",
+        "power_semantics": "interval means; separate active peaks and filter endpoints",
         "profile_status": "synthetic"
         if profile is None
         else "user-supplied; not independently verified",
@@ -171,7 +172,7 @@ def export_power_quality_study(
     )
     fig.add_hline(y=c.minimum_soc * c.nominal_energy_mj, row=3, col=1, line_dash="dot")
     fig.add_hline(y=c.maximum_soc * c.nominal_energy_mj, row=3, col=1, line_dash="dot")
-    fig.update_yaxes(title_text="MW", row=1, col=1)
+    fig.update_yaxes(title_text="Interval-mean MW", row=1, col=1)
     fig.update_yaxes(title_text="pu", row=2, col=1)
     fig.update_yaxes(title_text="MJ", row=3, col=1)
     fig.update_xaxes(title_text="Interval start [s]", row=3, col=1)
