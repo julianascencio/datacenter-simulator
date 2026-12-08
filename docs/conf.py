@@ -6,6 +6,7 @@ from pathlib import Path
 from sphinx_gallery.sorting import ExplicitOrder
 
 from datacenter_simulator.analysis.acoustics import export_noise_study
+from datacenter_simulator.analysis.bridge_capacity import export_bridge_capacity_study
 from datacenter_simulator.analysis.cfd import export_cfd_study
 from datacenter_simulator.analysis.design import export_design_study
 from datacenter_simulator.analysis.engineering import export_engineering_study
@@ -102,5 +103,6 @@ export_power_quality_study(Path(__file__).parent / "_static" / "lab" / "power-qu
 
 export_speed_power_study(Path(__file__).parent / "_static" / "lab" / "speed-to-power")
 
+export_bridge_capacity_study(Path(__file__).parent / "_static" / "lab" / "bridge-capacity")
 export_japan_power_siting_study(Path(__file__).parent / "_static" / "lab" / "japan-power-siting")
 export_siting_study(Path(__file__).parent / "_static" / "lab" / "site-selection")

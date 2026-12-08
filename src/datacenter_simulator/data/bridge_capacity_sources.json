@@ -1,0 +1,65 @@
+{
+  "case": "Inference bridge capacity: smaller powered sites before a large campus",
+  "reviewed_on": "2026-12-04",
+  "evidence_boundary": "The reporting motivates a scenario. It does not disclose confirmed small-site transactions, electrical rating boundaries, tariffs, PUE, retrofit costs or delivery dates. Every numerical simulation input is synthetic and editable.",
+  "sources": [
+    {
+      "id": "digest_2026_12_03",
+      "title": "OpenAI and Anthropic Seek 20-30 MW Data Centers While Gigawatt Campuses Lag",
+      "publisher": "The Data Center Digest",
+      "published_on": "2026-12-03",
+      "url": "https://www.datacenterdigest.net/openai-and-anthropic-seek-20-30-mw-data-centers-while-gigawatt-campuses-lag/",
+      "kind": "secondary_news_digest",
+      "supports": "Reported interest in existing 20-30 MW facilities as a complement to larger developments.",
+      "qualification": "Summarizes September reporting; this is not a new December procurement announcement. The supplied URL's trailing /a was removed. MW electrical boundary is unspecified."
+    },
+    {
+      "id": "toms_hardware_2026_09_22",
+      "title": "OpenAI and Anthropic scramble for smaller data centers as massive gigawatt projects lag",
+      "publisher": "Tom's Hardware",
+      "published_on": "2026-09-22",
+      "url": "https://www.tomshardware.com/tech-industry/data-centers/openai-and-anthropic-are-reportedly-seeking-out-smaller-data-center-deals-to-meet-current-demand-20-30-mw-facilities-to-provide-capacity-as-mega-structures-undergo-construction",
+      "kind": "secondary_reporting",
+      "supports": "Attributes potential 20-30 MW deals to a September 18 CNBC report and unnamed people familiar with discussions.",
+      "qualification": "No disclosed site identities, signed leases, commissioned capacity or project economics; no numeric source for the preset."
+    },
+    {
+      "id": "openai_infrastructure_2026_04_29",
+      "title": "Building the compute infrastructure for the Intelligence Age",
+      "publisher": "OpenAI",
+      "published_on": "2026-04-29",
+      "url": "https://openai.com/index/building-the-compute-infrastructure-for-the-intelligence-age/",
+      "kind": "primary_company_statement",
+      "supports": "Describes infrastructure commitments beyond the original 10 GW target and dependencies on power, land, permits, transmission and partner readiness.",
+      "qualification": "Company commitments do not establish operating capacity, individual delivery schedules or confirmed 20-30 MW transactions."
+    },
+    {
+      "id": "openai_ports_pike_2026_08_17",
+      "title": "OpenAI joins PORTS-Pike project",
+      "publisher": "OpenAI",
+      "published_on": "2026-08-17",
+      "url": "https://openai.com/index/openai-joins-ports-pike-project/",
+      "kind": "primary_company_statement",
+      "supports": "An approximately 8 GW-IT agreement with phased delivery and an expected buildout through 2032 illustrates a multi-year campus horizon.",
+      "qualification": "The modeled campus is fictional. Its capacity slice, month 30 availability and costs are not PORTS-Pike estimates."
+    },
+    {
+      "id": "anthropic_amazon_2026_04_20",
+      "title": "Anthropic and Amazon expand collaboration for up to 5 gigawatts of new compute",
+      "publisher": "Anthropic",
+      "published_on": "2026-04-20",
+      "url": "https://www.anthropic.com/news/anthropic-amazon-compute",
+      "kind": "primary_company_statement",
+      "supports": "Describes up to 5 GW of additional capacity, staged deployment and expanded inference in Europe and Asia.",
+      "qualification": "Forward-looking company statements; not confirmation of the small-site negotiations or observed year-end delivery."
+    }
+  ],
+  "modeling_choices": [
+    "Interpret the fictional 20, 25 and 30 MW site ratings as facility import limits; this is an explicit assumption because the news does not define the boundary.",
+    "Compare the same inference demand, compute hardware budget, planning horizon and eventual campus tranche. Do not compare a small lease with the full cost of a gigawatt campus.",
+    "Only independently deployable inference replicas are represented. Aggregate site MW does not establish a connected training cluster or token throughput.",
+    "Contribution per served IT kWh is a user-supplied value after service-linked non-facility costs and before facility costs. Identical fixed hardware capital cancels. Differing depreciation, replacement and idle hardware costs need a separate model. This is not a published rental quote or full-project NPV.",
+    "The wait comparator has no interim cloud fallback. Results do not establish superiority over cloud, reserved instances or other procurement options.",
+    "Monthly constant loads and PUE are capacity/economic screening assumptions, not transient electrical, thermal or availability simulations."
+  ]
+}
