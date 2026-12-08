@@ -66,6 +66,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       ['faraday-example', 'gallery/analysis/plot_faraday_storage.html'],
       ['bridge-guide', 'user_guide/bridge_capacity.html'],
       ['bridge-example', 'gallery/analysis/plot_bridge_capacity.html'],
+      ['japan-siting-guide', 'user_guide/japan_power_siting.html'],
+      ['japan-siting-example', 'gallery/analysis/plot_japan_power_siting.html'],
       ['grid-example', 'gallery/methods/plot_grid_management.html'],
       ['wyoming-example', 'gallery/analysis/plot_wyoming_recovery.html'],
       ['telemetry-guide', 'user_guide/telemetry.html'],

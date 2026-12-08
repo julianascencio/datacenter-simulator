@@ -18,6 +18,7 @@ page links to the implementation and documents units and model boundaries.
    speed_to_power
    bridge_capacity
 
+   power_siting
    site_selection
    engineering
    gpu_lab

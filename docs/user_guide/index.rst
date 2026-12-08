@@ -22,6 +22,7 @@ small component examples before combining the models into a facility study.
    speed_to_power
    bridge_capacity
 
+   japan_power_siting
    site_selection
    anthropic_gas
    engineering
