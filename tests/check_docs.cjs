@@ -66,6 +66,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       ['faraday-example', 'gallery/analysis/plot_faraday_storage.html'],
       ['bridge-guide', 'user_guide/bridge_capacity.html'],
       ['bridge-example', 'gallery/analysis/plot_bridge_capacity.html'],
+      ['continental-guide', 'user_guide/continental_capacity.html'],
+      ['continental-example', 'gallery/analysis/plot_continental_capacity.html'],
+      ['continental-atlas', '_static/lab/continental-capacity/atlas.html'],
       ['japan-siting-guide', 'user_guide/japan_power_siting.html'],
       ['japan-siting-example', 'gallery/analysis/plot_japan_power_siting.html'],
       ['grid-example', 'gallery/methods/plot_grid_management.html'],
@@ -99,6 +102,20 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.ok(await page.locator('a.download[href$=".svg"]').count());
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.screenshot({ path: path.join(screenshots, 'single-line-guide-mobile.png'), fullPage: true });
+    await page.goto(pathToFileURL(path.join(root, '_static/lab/continental-capacity/atlas.html')).href);
+    assert.match(await page.locator('#stats').innerText(), /47.63 GW/);
+    await page.getByRole('button', { name: 'Reference', exact: true }).click();
+    await page.getByRole('button', { name: 'Inference gaps' }).click();
+    assert.match(await page.locator('#detail').innerText(), /Athens/);
+    for (const region of ['Europe', 'North America', 'South America', 'Africa', 'Oceania', 'Asia', 'World']) {
+      await page.selectOption('#region', region);
+      assert.equal(await page.locator('.pin').count(), await page.locator('#list tbody tr').count());
+      assert.ok(await page.locator('.pin').count() > 0);
+    }
+    await page.selectOption('#region', 'Europe');
+    await page.getByRole('button', { name: 'Local', exact: true }).click();
+    await page.getByRole('button', { name: 'Candidate hubs' }).click();
+    assert.match(await page.locator('#detail').innerText(), /Athens/);
     assert.deepEqual(errors, []);
     console.log('Documentation navigation, all source tutorials, figures, downloads and mobile layout passed.');
   } finally {

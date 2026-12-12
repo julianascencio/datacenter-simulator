@@ -1,0 +1,215 @@
+continent,city,country,lat,lon,population
+Africa,Cairo,EG,30.0519,31.248,11893000
+Africa,Lagos,NG,6.4452,3.3896,9466000
+Africa,Kinshasa,CD,-4.3278,15.313,7843000
+Africa,Luanda,AO,-8.8363,13.2325,5172900
+Africa,Khartoum,SD,15.59,32.5322,4754000
+Africa,Alexandria,EG,31.202,29.948,4165000
+Africa,Abidjan,CI,5.3219,-4.042,3802000
+Africa,Johannesburg,ZA,-26.1681,28.0281,3435000
+Africa,Algiers,DZ,36.765,3.0486,3354000
+Africa,Cape Town,ZA,-33.9181,18.433,3215000
+Africa,Casablanca,MA,33.6019,-7.6183,3181000
+Africa,Kano,NG,12.0019,8.5181,3140000
+Africa,Addis Ababa,ET,9.0353,38.6981,3100000
+Africa,Nairobi,KE,-1.2814,36.8147,3010000
+Africa,Dar es Salaam,TZ,-6.7981,39.2664,2930000
+Africa,Durban,ZA,-29.8631,30.9781,2729000
+Africa,Ibadan,NG,7.382,3.928,2628000
+Africa,Dakar,SN,14.7178,-17.4751,2604000
+Africa,Tunis,TN,36.8028,10.1797,2412500
+Africa,Tripoli,LY,32.8925,13.18,2189000
+Africa,Accra,GH,5.552,-0.2187,2121000
+Africa,Douala,CM,4.0624,9.708,1906000
+Africa,Rabat,MA,34.0253,-6.8364,1705000
+Africa,Antananarivo,MG,-18.9147,47.5147,1697000
+Africa,Kumasi,GH,6.6919,-1.632,1646000
+Africa,Yaoundé,CM,3.8686,11.5147,1611000
+Africa,Abuja,NG,9.0853,7.5314,1576000
+Africa,Harare,ZW,-17.8158,31.0428,1572000
+Africa,Bamako,ML,12.652,-8.002,1494000
+Africa,Conakry,GN,9.5335,-13.6822,1494000
+Africa,Lomé,TG,6.1339,1.2208,1452000
+Africa,Maputo,MZ,-25.9533,32.5872,1446000
+Africa,Kaduna,NG,10.522,7.4381,1442000
+Africa,Kampala,UG,0.3186,32.5814,1420000
+Africa,Lubumbashi,CD,-11.6781,27.4781,1352000
+Africa,Pretoria,ZA,-25.705,28.2275,1338000
+Africa,Lusaka,ZM,-15.4147,28.2814,1328000
+Africa,Mbuji-Mayi,CD,-6.1481,23.5981,1295000
+Africa,Benin City,NG,6.3424,5.6181,1190000
+Africa,Benghazi,LY,32.1187,20.0648,1180000
+Asia,Tokyo,JP,35.687,139.7495,35676000
+Asia,Mumbai,IN,19.0189,72.855,18978000
+Asia,Delhi,IN,28.6719,77.2281,15926000
+Asia,Shanghai,CN,31.2184,121.4346,14987000
+Asia,Kolkata,IN,22.4969,88.3227,14787000
+Asia,Dhaka,BD,23.725,90.4066,12797394
+Asia,Karachi,PK,24.8719,66.9881,12130000
+Asia,Ōsaka,JP,34.752,135.4582,11294000
+Asia,Beijing,CN,39.9308,116.3863,11106000
+Asia,Manila,PH,14.6061,120.9803,11100000
+Asia,Istanbul,TR,41.1069,29.0081,10061000
+Asia,Seoul,KR,37.5683,126.9978,9796000
+Asia,Jakarta,ID,-6.1725,106.8275,9125000
+Asia,Guangzhou,CN,23.1469,113.3231,8829000
+Asia,Tehran,IR,35.6739,51.4224,7873000
+Asia,Shenzhen,CN,22.5543,114.1202,7581000
+Asia,Wuhan,CN,30.582,114.2681,7243000
+Asia,Tianjin,CN,39.132,117.1981,7180000
+Asia,Chennai,IN,13.0919,80.2781,7163000
+Asia,Taipei,TW,25.0358,121.5683,6900273
+Asia,Bengaluru,IN,12.9719,77.5581,6787000
+Asia,Bangkok,TH,13.7519,100.5147,6704000
+Asia,Lahore,PK,31.5619,74.3481,6577000
+Asia,Chongqing,CN,29.5669,106.593,6461000
+Asia,Hyderabad,IN,17.4019,78.478,6376000
+Asia,Amaravati,IN,16.5337,80.5243,5800000
+Asia,Ahmedabad,IN,23.032,72.5781,5375000
+Asia,Ho Chi Minh City,VN,10.782,106.6931,5314000
+Asia,Singapore,SG,1.295,103.8539,5183700
+Asia,Baghdad,IQ,33.3406,44.3919,5054000
+Asia,Shenyang,CN,41.8069,123.448,4787000
+Asia,Pune,IN,18.532,73.8481,4672000
+Asia,Chattogram,BD,22.3319,91.798,4529000
+Asia,Dongguan,CN,23.0508,113.7428,4528000
+Asia,Riyadh,SA,24.6428,46.7708,4465000
+Asia,Hanoi,VN,21.0353,105.8481,4378000
+Asia,Chengdu,CN,30.6719,104.0681,4123000
+Asia,Yangon,MM,16.7853,96.1647,4088000
+Asia,Xian,CN,34.277,108.8931,4009000
+Asia,Surat,IN,21.2019,72.8381,3842000
+Europe,Paris,FR,48.8686,2.3314,9904000
+Europe,London,GB,51.5019,-0.1187,8567000
+Europe,Madrid,ES,40.402,-3.6853,5567000
+Europe,Barcelona,ES,41.3852,2.1814,4920000
+Europe,Berlin,DE,52.5238,13.3996,3406000
+Europe,Rome,IT,41.8979,12.4813,3339000
+Europe,Athens,GR,37.9853,23.7314,3242000
+Europe,Milan,IT,45.4719,9.2031,2945000
+Europe,Stuttgart,DE,48.78,9.2,2944700
+Europe,Frankfurt,DE,50.1,8.675,2895000
+Europe,Lisbon,PT,38.7247,-9.1468,2812000
+Europe,Katowice,PL,50.2604,19.02,2746000
+Europe,Vienna,AT,48.202,16.3647,2400000
+Europe,Mannheim,DE,49.5004,8.47,2362000
+Europe,Birmingham,GB,52.4769,-1.9219,2285000
+Europe,Naples,IT,40.842,14.2431,2250000
+Europe,Manchester,GB,53.5024,-2.2499,2230000
+Europe,Bucharest,RO,44.4353,26.098,1942000
+Europe,Hamburg,DE,53.552,9.9981,1757000
+Europe,Brussels,BE,50.8353,4.3314,1743000
+Europe,Essen,DE,51.45,7.0166,1742135
+Europe,Warsaw,PL,52.2519,20.9981,1707000
+Europe,Budapest,HU,47.502,19.0814,1679000
+Europe,Turin,IT,45.0723,7.668,1652000
+Europe,Leeds,GB,53.832,-1.582,1529000
+Europe,Florence,IT,43.78,11.25,1500000
+Europe,Lyon,FR,45.772,4.8281,1423000
+Europe,The Hague,NL,52.08,4.27,1406000
+Europe,Marseille,FR,43.2919,5.3731,1400000
+Europe,Porto,PT,41.152,-8.6219,1337000
+Europe,Sheffield,GB,53.3667,-1.5,1292900
+Europe,Munich,DE,48.1319,11.573,1275000
+Europe,Stockholm,SE,59.3527,18.0954,1264000
+Europe,Geneva,CH,46.21,6.14,1240000
+Europe,Seville,ES,37.405,-5.98,1212045
+Europe,Sofia,BG,42.6853,23.3147,1185000
+Europe,Prague,CZ,50.0853,14.464,1162000
+Europe,Glasgow,GB,55.8764,-4.2527,1160000
+Europe,Helsinki,FI,60.1775,24.9322,1115000
+Europe,Zürich,CH,47.3819,8.5481,1108000
+North America,New York,US,40.7519,-73.982,19040000
+North America,Mexico City,MX,19.4444,-99.1329,19028000
+North America,Los Angeles,US,33.9919,-118.1819,12500000
+North America,Chicago,US,41.8319,-87.752,8990000
+North America,Miami,US,25.7896,-80.2261,5585000
+North America,Philadelphia,US,40.0019,-75.1719,5492000
+North America,Toronto,CA,43.7019,-79.422,5213000
+North America,Dallas,US,32.822,-96.842,4798000
+North America,Atlanta,US,33.832,-84.4019,4506000
+North America,Boston,US,42.3319,-71.072,4467000
+North America,Houston,US,29.8219,-95.3419,4459000
+North America,"Washington, D.C.",US,38.9015,-77.0114,4338000
+North America,Guadalajara,MX,20.672,-103.332,4198000
+North America,Detroit,US,42.3319,-83.082,4101000
+North America,Monterrey,MX,25.6719,-100.3319,3712000
+North America,Montréal,CA,45.5019,-73.5852,3678000
+North America,Phoenix,US,33.5419,-112.0719,3551000
+North America,San Francisco,US,37.7692,-122.4172,3450000
+North America,Seattle,US,47.5719,-122.3419,3074000
+North America,Irvine,US,33.6804,-117.8299,3010232
+North America,San Diego,US,32.822,-117.1819,2916000
+North America,Minneapolis,US,44.9819,-93.2537,2616000
+North America,San Juan,PR,18.44,-66.13,2478905
+North America,Tampa,US,27.9489,-82.4606,2314000
+North America,Vancouver,CA,49.2754,-123.1236,2313328
+North America,Denver,US,39.7411,-104.986,2313000
+North America,Baltimore,US,39.3019,-76.6219,2255000
+North America,St. Louis,US,38.637,-90.2419,2199000
+North America,Puebla,MX,19.0519,-98.202,2195000
+North America,Havana,CU,23.1339,-82.3661,2174000
+North America,Santo Domingo,DO,18.472,-69.902,2154000
+North America,Port-au-Prince,HT,18.543,-72.338,1998000
+North America,Cleveland,US,41.4719,-81.6969,1890000
+North America,Portland,US,45.522,-122.6819,1875000
+North America,Pittsburgh,US,40.4319,-80.0019,1838000
+North America,Las Vegas,US,36.2119,-115.222,1823000
+North America,San Bernardino,US,34.1223,-117.302,1745000
+North America,San Jose,US,37.3019,-121.8519,1668000
+North America,Cincinnati,US,39.1638,-84.4589,1636000
+North America,Sacramento,US,38.577,-121.472,1604000
+Oceania,Sydney,AU,-33.9181,151.1832,4630000
+Oceania,Melbourne,AU,-37.8181,144.9731,4170000
+Oceania,Brisbane,AU,-27.4531,153.0331,1860000
+Oceania,Perth,AU,-31.9531,115.8381,1532000
+Oceania,Auckland,NZ,-36.8481,174.763,1377200
+Oceania,Adelaide,AU,-34.933,138.5981,1145000
+Oceania,Newcastle,AU,-32.8453,151.815,540796
+Oceania,Gold Coast,AU,-28.0815,153.4482,527660
+Oceania,Cranbourne,AU,-38.0996,145.2834,460491
+Oceania,Wellington,NZ,-41.3,174.7833,393400
+Oceania,Christchurch,NZ,-43.535,172.63,363200
+Oceania,Canberra,AU,-35.283,149.129,327700
+Oceania,Port Moresby,PG,-9.4647,147.1925,283733
+Oceania,Wollongong,AU,-34.4154,150.89,260914
+South America,São Paulo,BR,-23.5567,-46.627,18845000
+South America,Buenos Aires,AR,-34.6006,-58.3995,12795000
+South America,Rio de Janeiro,BR,-22.9231,-43.227,11748000
+South America,Lima,PE,-12.0461,-77.052,8012000
+South America,Bogotá,CO,4.5984,-74.0853,7772000
+South America,Santiago,CL,-33.4481,-70.669,5720000
+South America,Belo Horizonte,BR,-19.9131,-43.9169,5575000
+South America,Porto Alegre,BR,-30.0481,-51.202,3917000
+South America,Brasília,BR,-15.7814,-47.918,3716996
+South America,Recife,BR,-8.0737,-34.9176,3651000
+South America,Fortaleza,BR,-3.7481,-38.5819,3602319
+South America,Salvador,BR,-12.968,-38.4819,3484000
+South America,Medellín,CO,6.2769,-75.577,3297000
+South America,Curitiba,BR,-25.4181,-49.3219,3084000
+South America,Caracas,VE,10.5029,-66.919,2985000
+South America,Campinas,BR,-22.8981,-47.102,2791000
+South America,Guayaquil,EC,-2.2181,-79.922,2514000
+South America,Cali,CO,3.4019,-76.5019,2254000
+South America,Belém,BR,-1.4481,-48.482,2167000
+South America,Santa Cruz,BO,-17.752,-63.2279,2102998
+South America,Maracaibo,VE,10.7319,-71.6619,2072000
+South America,Goiânia,BR,-16.7181,-49.302,2022000
+South America,Asunción,PY,-25.2945,-57.6435,1870000
+South America,Barranquilla,CO,10.9619,-74.8019,1798000
+South America,Valencia,VE,10.2319,-67.982,1770000
+South America,Manaus,BR,-3.0981,-60.002,1753000
+South America,Santos,BR,-23.9518,-46.3349,1709000
+South America,Vitória,BR,-20.322,-40.3679,1704000
+South America,Quito,EC,-0.213,-78.502,1701000
+South America,La Paz,BO,-16.496,-68.1519,1590000
+South America,Montevideo,UY,-34.8561,-56.173,1513000
+South America,Córdoba,AR,-31.398,-64.1842,1452000
+South America,Rosario,AR,-32.9492,-60.6683,1203000
+South America,Maceió,BR,-9.6181,-35.7319,1186000
+South America,Barquisimeto,VE,10.0519,-69.3019,1116000
+South America,Natal,BR,-5.7781,-35.242,1088000
+South America,São Luís,BR,-2.514,-44.2679,1038000
+South America,Florianópolis,BR,-27.578,-48.522,1023000
+South America,Bucaramanga,CO,7.132,-73.1278,1009000
+South America,Maracay,VE,10.2488,-67.5978,1007000

@@ -71,6 +71,22 @@ python -m pip install -e '.[solar,benchmarks]'  # pvlib and independent PyPSA ch
 
 See the [installation guide](https://julianascencio.github.io/datacenter-simulator/user_guide/installation.html) for an isolated environment and development setup.
 
+## Where could new data centres fit by 2030?
+
+The [continental capacity atlas](docs/user_guide/continental_capacity.rst)
+tests five cases across six inhabited continents. Europe reaches **35 GW IT**
+in the reference and **47.63 GW** in a high-demand sensitivity. Inspect 87
+metro clusters, inference coverage, training allocations, annual electricity
+and unmet demand. The grid budgets are editable scenario assumptions.
+
+```bash
+python -m datacenter_simulator.analysis.continental_capacity
+```
+
+Open `outputs/continental-capacity/atlas.html` offline. The
+[gallery walkthrough](examples/analysis/plot_continental_capacity.py)
+uses the optional docs dependencies. CSV and GeoJSON exports accompany the map.
+
 ## Inference bridge capacity: 20-30 MW now or a campus later
 
 Turn reported interest in existing **20-30 MW facilities** into a runnable

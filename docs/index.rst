@@ -54,6 +54,7 @@ If you are new to Data Center Simulator:
 * Run :doc:`user_guide/grid_management` for fleet dispatch and the Wyoming recovery study.
 * Evaluate interim inference leases and migration with :doc:`user_guide/bridge_capacity`.
 
+* Map continental demand and new connections in :doc:`user_guide/continental_capacity`.
 * Compare connection timing, site premiums and BESS in :doc:`user_guide/japan_power_siting`.
 * Inspect the :doc:`user_guide/dc_single_line` with electrical ratings and SVG export.
 * Browse :doc:`user_guide/scada` for 50 device models and protocol mappings.
