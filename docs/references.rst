@@ -137,3 +137,60 @@ Anthropic gas exposure
 * US EIA, Electric Power Annual 2024, table 8.1. The 2024 natural gas operating
   heat rate of 7,754 Btu/kWh supplies the grid-fuel conversion benchmark.
   `Final 2024 tables <https://www.eia.gov/electricity/annual/archive/2024/pdf/epa.pdf>`_.
+
+.. _continental-evidence:
+
+Continental data centre demand and locations
+--------------------------------------------
+
+Reviewed 12 December 2026 for :doc:`user_guide/continental_capacity`.
+
+* Samuel Dempsey, EU Perspectives, 25 July 2026,
+  `How many data centres does Europe actually need?
+  <https://euperspectives.eu/2026/07/how-many-data-centres-europe-needs/>`_.
+  The contrast between training and inference motivates different siting rules.
+* McKinsey, 24 October 2024,
+  `The role of power in unlocking the European AI revolution
+  <https://www.mckinsey.com/industries/electric-power-and-natural-gas/our-insights/the-role-of-power-in-unlocking-the-european-ai-revolution>`_.
+  Exhibit 1 and footnote 1 give the 35 GW reference and geography.
+* McKinsey, 29 October 2024,
+  `AI power
+  <https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights/ai-power-expanding-data-center-capacity-to-meet-growing-demand>`_,
+  exhibit 1. The global range is 171 to 219 GW with a less likely 298 GW case.
+* McKinsey Global Institute, 30 June 2026,
+  `Colocation data centers
+  <https://www.mckinsey.com/mgi/our-research/colocation-data-centers-the-infrastructure-race-behind-ai>`_.
+  Use the 82 GW total and 44 GW AI in 2025 and the 2030 components
+  of 62, 93 and 64 GW. Its two 2025 AI component figures do not reconcile
+  to the 44 GW subtotal. The model splits that subtotal evenly by assumption.
+* World Platinum Investment Council, 18 November 2026,
+  `Platinum Quarterly Q3, slide 26
+  <https://platinuminvestment.com/files/844758/WPIC_Platinum_Quarterly_Q3_2026_Presentation.pdf#page=26>`_.
+  Regional market weights only. The slide combines several industry sources.
+  Banco de España, `Data centres in Latin America, box 1
+  <https://www.bde.es/f/webbe/SES/Secciones/Publicaciones/InformeEconomiaLatinoamericana/2026/S2/Files/EconomiaLatinoamericana_box1_022026_Ing.pdf#page=1>`_,
+  supplies the Mexican share used for the Americas approximation.
+* IEA, 16 November 2025, `European grid constraints
+  <https://www.iea.org/commentaries/overcoming-energy-constraints-is-key-to-delivering-on-europe-s-data-centre-goals>`_,
+  and `Energy and AI, figure 2.27
+  <https://www.iea.org/files/dd7c2387-2f60-4b60-8c5f-6563b6aa1e4c/EnergyandAI.pdf#page=96>`_.
+  Delay motivates a 20% shock to incremental connection budgets alone.
+  Irish `CRU connection policy
+  <https://www.cru.ie/en-ie/about-us/news/the-cru-publishes-its-decision-on-new-electricity-connection-policy-for-data-centres/>`_
+  and `Singapore allocation process
+  <https://www.edb.gov.sg/en/about-edb/media-releases-publications/four-data-centre-proposals-selected-as-part-of-second-data-centre.html>`_
+  motivate conservative holds. No legal restriction or site capacity is inferred.
+* Each hub points to a source through ``data/hub_sources.json``. Sources include
+  the `Oracle <https://www.oracle.com/cloud/public-cloud-regions/>`_ and
+  `Azure <https://learn.microsoft.com/en-us/azure/reliability/regions-list>`_
+  region lists, operator directories and announcements. These establish
+  market context only. For example, the
+  `Sines developer <https://www.startcampus.pt/about-us>`_ describes a 1.2 GW
+  campus and `Stargate Norway <https://openai.com/index/introducing-stargate-norway/>`_
+  describes an initial 230 MW and a possible additional 290 MW. Neither
+  number is a verified incremental utility commitment for a whole metro.
+* Made with `Natural Earth <https://www.naturalearthdata.com/about/terms-of-use/>`_
+  (public domain). The `populated places methodology
+  <https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/>`_
+  explains the historical metro population estimates. The generation script
+  pins the vector revision and records exclusions and simplification.
