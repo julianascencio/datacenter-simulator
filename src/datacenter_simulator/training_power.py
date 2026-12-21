@@ -15,9 +15,7 @@ def _trace(values: ArrayLike, dt_s: float) -> NDArray[np.float64]:
     return p
 
 
-def gpu_floor(
-    gpu_mw: ArrayLike, rated_mw: float, fraction: float
-) -> NDArray[np.float64]:
+def gpu_floor(gpu_mw: ArrayLike, rated_mw: float, fraction: float) -> NDArray[np.float64]:
     """Static aggregate floor proxy. Add non-GPU loads separately."""
     if not 0 <= fraction <= 1 or not np.isfinite(rated_mw) or rated_mw <= 0:
         raise ValueError("Invalid rated MW or floor fraction")
@@ -90,3 +88,28 @@ def size_buffer(
         float(abs(command).max()),
         float(command.sum() * dt_s / 3.6),
     )
+
+
+def h200_trace(case: str) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """Return relative seconds and summed watts from four GPUs. See data/h200_sources.txt."""
+    from pathlib import Path
+
+    if case not in ("base", "chat"):
+        raise ValueError("Expected base or chat")
+    path = Path(__file__).with_name("data") / f"h200_{case}.csv"
+    t, p = np.loadtxt(path, delimiter=",", skiprows=1).T
+    return t, p
+
+
+def uniform_power(time_s: ArrayLike, power_w: ArrayLike, dt_s: float = 0.1) -> NDArray[np.float64]:
+    """Interpolate at interval centers from t[0], dropping any incomplete last interval."""
+    t = np.asarray(time_s, dtype=float)
+    p = _trace(power_w, dt_s)
+    if t.shape != p.shape or not np.isfinite(t).all() or np.any(np.diff(t) <= 0):
+        raise ValueError("Expected matching, strictly increasing finite times")
+    if np.diff(t).max() > 1.5 * dt_s:
+        raise ValueError("Missing samples or requested cadence too fast")
+    n = int(np.floor((t[-1] - t[0]) / dt_s + 1e-10))
+    if n < 2:
+        raise ValueError("Too few complete intervals")
+    return np.interp(t[0] + (np.arange(n) + 0.5) * dt_s, t, p)

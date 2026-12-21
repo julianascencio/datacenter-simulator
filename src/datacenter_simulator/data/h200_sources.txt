@@ -1,0 +1,11 @@
+PowerTraces, LLM Power Trace Explorer (eve123xy and contributors).
+These two data files remain under CC BY 4.0, including commercial reuse.
+https://creativecommons.org/licenses/by/4.0/
+https://github.com/eve123xy/llm-power-trace-explorer/blob/main/LICENSE-DATA
+Source directory (catalog.json and raw/):
+https://github.com/eve123xy/llm-power-trace-explorer/tree/8e18f28c25e77312b3d966c187f0a3f0f6b52040/github-pages/public-data
+h200_base.csv from raw/powertraces-pt100array_pt017_r1_7536307_1-50f3a1a4a0.csv
+h200_chat.csv from raw/powertraces-pt100array_pt019_r1_7536307_11-89ffb37037.csv
+Each group of four adjacent GPU IDs 0,1,2,3 was summed in centiwatts,
+reported as W at GPU 0 relative time. Other columns were omitted.
+No endorsement implied. All recorded sample groups retained.

@@ -42,3 +42,29 @@ establishes grid compliance or predicts shaft stress.
 - [Delay-robust BESS control](https://arxiv.org/abs/2609.22542) motivates
   the latency sensitivity case. This open-loop replay does not implement
   the paper's compensator or reproduce hardware measurements.
+
+## Measured H200 replay
+
+Run `python examples/analysis/plot_training_validation.py` with the docs
+dependencies. [PowerTraces source](https://github.com/eve123xy/llm-power-trace-explorer/tree/8e18f28c25e77312b3d966c187f0a3f0f6b52040/github-pages/public-data)
+and [CC BY 4.0 attribution](../src/datacenter_simulator/data/h200_sources.txt).
+Both reviewed BF16 runs have four H200s. Group simultaneous polling rounds
+by ordered IDs, sum W and use the first GPU clock. Interpolate to 100 ms
+interval centers, omitting partial tails. Differences from catalog integration
+include within-round skew and endpoint treatment. Tests compare against both
+the catalog and irregular-time trapezoidal integration with 0.1% tolerance.
+
+| Run | Full Wh / published Wh | Window (s) | Mean W | Band RMS W | Ideal converter W | Usable Wh |
+|---|---:|---:|---:|---:|---:|---:|
+| ds7bbase | 35.3431 / 35.3458 | 150–180 | 1024.2 | 12.91 | 46.0 | 0.0119 |
+| ds7bchat | 34.0076 / 34.0082 | 120–150 | 1044.0 | 13.67 | 54.5 | 0.0159 |
+| Synthetic | n/a | 0–30 | 1024.2 | 222.10 | 460.6 | 0.0248 |
+
+Windows were selected visually for sustained high draw, without phase labels.
+The pulse retains the original ratio and duty, scaled only to the base mean.
+Fixed site loads are excluded. The pulse overstates band RMS by 16–17 times
+here. Treat it as a stress case. These two runs do not establish population
+accuracy. The catalog checks energy arithmetic on the same underlying data.
+A separate Fourier projection checks spectral implementation. There is no
+measured storage response, AC meter, or evidence for 50 ms dynamics at this
+cadence. Sensor averaging can attenuate observed fluctuations.

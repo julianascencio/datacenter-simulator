@@ -2,6 +2,10 @@
 Training power stabilization
 ============================
 
+**Level:** Intermediate
+
+Step 1. Build a periodic GPU load and compare the resulting grid traces.
+
 Compare a static GPU floor and cyclic storage on a synthetic 1 Hz training job.
 See docs/training_power.md for equations and limits.
 """
@@ -39,4 +43,12 @@ axes[0].legend(ncol=2)
 axes[0].set_ylabel("Grid import (MW)")
 axes[1].plot(np.arange(t.size + 1) * dt, ideal.stored_kwh)
 axes[1].set(xlabel="Time (s)", ylabel="Stored energy (kWh)", xlim=(0, 3))
+plt.show()
+
+# %%
+# Step 2. Compare the peak import against the original site demand.
+fig, ax = plt.subplots(figsize=(8, 3), layout="constrained")
+ax.bar(list(cases), [p.max() for p in cases.values()])
+ax.axhline(raw.max(), color="black", linestyle="--")
+ax.set_ylabel("Peak import (MW)")
 plt.show()
