@@ -234,7 +234,9 @@ def device_profiles() -> dict[str, DeviceProfile]:
         rf: str | None = None,
         boundary: str = "",
     ) -> None:
-        protocols = ("redfish", "snmp") if domain == "IT" else ("bacnet", "modbus", "snmp")
+        protocols: tuple[str, ...] = (
+            ("redfish", "snmp") if domain == "IT" else ("bacnet", "modbus", "snmp")
+        )
         if rf and "redfish" not in protocols:
             protocols = ("redfish", *protocols)
         result[key] = DeviceProfile(

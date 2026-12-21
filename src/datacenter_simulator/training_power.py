@@ -8,7 +8,7 @@ from numpy.typing import ArrayLike, NDArray
 
 def _trace(values: ArrayLike, dt_s: float) -> NDArray[np.float64]:
     p = np.asarray(values, dtype=float)
-    if p.ndim != 1 or p.size < 2 or not np.isfinite(p).all() or p.min() < 0:
+    if p.ndim != 1 or p.size < 2 or not np.isfinite(p).all() or np.min(p) < 0:
         raise ValueError("Expected at least two finite nonnegative MW samples")
     if not np.isfinite(dt_s) or dt_s <= 0:
         raise ValueError("Sample interval must be positive and finite")
@@ -38,7 +38,7 @@ def metrics(
         power[-1] /= 2
     return dict(
         energy_kwh=float(p.sum() * dt_s / 3.6),
-        peak_ramp_mw_s=float(abs(p - np.roll(p, 1)).max() / dt_s),
+        peak_ramp_mw_s=float(np.max(abs(p - np.roll(p, 1))) / dt_s),
         band_rms_mw=float(np.sqrt(power[mask].sum())),
     )
 
@@ -70,7 +70,7 @@ def size_buffer(
     def internal(ac: NDArray[np.float64]) -> NDArray[np.float64]:
         return np.where(ac >= 0, ac * efficiency, ac / efficiency)
 
-    lo, hi = float(p.min()), float(p.max())
+    lo, hi = float(np.min(p)), float(np.max(p))
     for _ in range(60):
         target = (lo + hi) / 2
         if internal(target - p).sum() > 0:
@@ -79,13 +79,13 @@ def size_buffer(
             lo = target
     command = np.roll((lo + hi) / 2 - p, delay_steps)
     grid = p + command
-    if grid.min() < 0:
+    if np.min(grid) < 0:
         raise ValueError("Delayed dispatch requires export")
     state = np.r_[0.0, np.cumsum(internal(command)) * dt_s / 3.6]
     return Buffer(
         grid,
-        state - state.min(),
-        float(abs(command).max()),
+        state - np.min(state),
+        float(np.max(abs(command))),
         float(command.sum() * dt_s / 3.6),
     )
 
@@ -107,7 +107,7 @@ def uniform_power(time_s: ArrayLike, power_w: ArrayLike, dt_s: float = 0.1) -> N
     p = _trace(power_w, dt_s)
     if t.shape != p.shape or not np.isfinite(t).all() or np.any(np.diff(t) <= 0):
         raise ValueError("Expected matching, strictly increasing finite times")
-    if np.diff(t).max() > 1.5 * dt_s:
+    if np.max(np.diff(t)) > 1.5 * dt_s:
         raise ValueError("Missing samples or requested cadence too fast")
     n = int(np.floor((t[-1] - t[0]) / dt_s + 1e-10))
     if n < 2:
