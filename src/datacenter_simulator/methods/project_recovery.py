@@ -76,7 +76,7 @@ def simulate_case(
                 "commissioned_it_mw": commissioned,
             }
         )
-    rows = []
+    rows: list[dict[str, Any]] = []
     for i, step in enumerate(steps[: end - start + 1]):
         # Planning benchmark: stage facility investment three months before power certification.
         # This grants perfect schedule knowledge, not a claim that a building takes three months.

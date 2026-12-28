@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Center Simulator · Facility workbench</title>
+<link rel="stylesheet" href="/studio.css"><script defer src="/studio.js"></script>
+</head><body>
+<header class="mast"><div class="brand"><i aria-hidden="true"></i>Data Center Simulator</div>
+<div class="nav"><button id="studies">Saved studies</button><button id="export" disabled>Export CSV</button></div></header>
+<main>
+ <div class="headline"><div><p class="eyebrow">Facility workbench</p><h1 id="study-title">Facility study</h1></div>
+ <div class="actions"><button id="save" disabled>Save study</button><button class="primary" type="submit" form="inputs" id="run" disabled>Run simulation</button></div></div>
+ <div class="message" id="message" role="status">Loading the simulator…</div>
+ <div class="workspace">
+ <aside class="card controls"><div class="section-title"><h2>Scenario inputs</h2></div>
+ <form id="inputs"><label>Starting design<select id="preset"></select></label>
+ <label>Study name<input id="name" required maxlength="80"></label>
+ <fieldset><legend>IT load</legend><div class="pair"><label>Racks<input id="racks" type="number" step="1" required></label><label>Peak kW / rack<input id="rack_kw" type="number" step="any" required></label></div>
+ <label>Workload<select id="profile"></select></label><label>Peak utilization (%)<input id="utilization_pct" type="number" step="any" required></label></fieldset>
+ <fieldset><legend>Cooling</legend><label>Technology<select id="cooling"></select></label><div class="pair"><label>Capacity (MWth)<input id="cooling_mw_th" type="number" step="any" required></label><label>Peak air temp (°C)<input id="ambient_peak_c" type="number" step="any" required></label></div></fieldset>
+ <fieldset><legend>Power supply</legend><div class="pair"><label>Grid limit (MW)<input id="grid_mw" type="number" step="any" required></label><label>Solar peak (MW)<input id="pv_mw" type="number" step="any" required></label></div>
+ <div class="pair"><label>Battery (MWh)<input id="battery_mwh" type="number" step="any" required></label><label>Inverter (MW)<input id="battery_mw" type="number" step="any" required></label></div>
+ <label>Grid tariff (€/MWh)<input id="tariff_eur_mwh" type="number" step="any" required></label></fieldset></form>
+ </aside>
+ <section id="results" aria-label="Simulation results">
+ <div class="metrics">
+ <article><span>Peak facility demand</span><strong id="peak">—</strong><small>At the facility meter</small></article>
+ <article><span>Demand PUE</span><strong id="pue">—</strong><small>24-hour energy ratio</small></article>
+ <article><span>Grid purchases</span><strong id="cost">—</strong><small id="grid-energy">Energy charge for one day</small></article>
+ </div>
+ <section class="card plot"><div class="section-title"><div><p class="eyebrow">Operations</p><h2>Power profile</h2></div><span class="time">24 h · 1 h steps</span></div>
+ <div class="legend"><span class="demand">Facility demand</span><span class="grid">Grid import</span><span class="solar">Solar output</span></div>
+ <canvas id="chart" role="img" aria-label="Hourly facility demand, grid import and solar output in megawatts. Values are available in the hourly table."></canvas>
+ <div id="capacity" class="capacity"></div></section>
+ <div class="bottom"><section class="card"><div class="section-title"><h2>Energy breakdown</h2></div><div class="energy-bar" id="energy-bar" aria-hidden="true"></div><div id="energy-list" class="list"></div></section>
+ <section class="card"><div class="section-title"><h2>Compare a study</h2></div><label class="sr" for="baseline">Saved comparison baseline</label><select id="baseline"><option value="">Select a saved baseline</option></select><div id="comparison" class="list"><p>Save a study to use it as a baseline.</p></div></section></div>
+ <details class="card disclosure"><summary>Hourly results</summary><div class="scroll"><table><thead><tr><th>Hour</th><th>IT MW</th><th>Facility MW</th><th>Grid MW</th><th>Solar MW</th><th>Battery MWh</th><th>Unserved MW</th></tr></thead><tbody id="hourly"></tbody></table></div></details>
+ <details class="card disclosure"><summary>Model and assumptions</summary>
+ <p>Each run uses one illustrative day. IT terminal power interpolates between 30% idle and rack peak power. Cooling follows outdoor temperature and the selected plant’s capacity. The synthetic solar curve peaks at noon. You can replace the default design and tariff assumptions above.</p>
+ <p>Downstream distribution, UPS and main efficiency are 98%, 97% and 99%. Fixed site auxiliaries use 2% of installed IT rating. Facility demand includes cooling and electrical losses. Requested IT stays in the calculation during a supply or cooling shortfall. Assess those gaps before interpreting PUE or cost.</p>
+ <p>Battery dispatch uses solar, then available storage, then the grid. Storage starts at 50% state of charge with 10–95% operating bounds and 96% efficiency in each direction. The final state is unconstrained. Surplus is curtailed. The study has no backup generator, export revenue, demand charges or battery replacement costs.</p>
+ <p id="provenance"></p></details>
+ </section></div>
+</main>
+<dialog id="library"><div class="section-title"><h2>Saved studies</h2><button id="close" aria-label="Close saved studies">Close</button></div><div id="saved-list"></div></dialog>
+</body></html>
