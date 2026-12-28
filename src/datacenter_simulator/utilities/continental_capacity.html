@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>2030 data centre capacity atlas · ASVA</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #132f43;
+        --muted: #486476;
+        --line: #d5e0e6;
+        --teal: #007968;
+        --blue: #3262b8;
+        --rust: #b2461a;
+        --grey: #788897;
+      }
+      body {
+        margin: 0;
+        background: #f4f7f8;
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(1260px, 96%);
+        margin: auto;
+        padding: 28px 14px;
+      }
+      header,
+      .row,
+      .tabs,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header,
+      .row {
+        justify-content: space-between;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(25px, 3vw, 38px);
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.025em;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      small,
+      p,
+      .legend {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .kicker {
+        font: 700 11px/1.6 system-ui;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--teal);
+      }
+      button,
+      select {
+        background: white;
+        border: 1px solid #b2c7d0;
+        color: var(--ink);
+        border-radius: 8px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 7px 12px;
+      }
+      select {
+        font-size: 17px;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .tabs {
+        gap: 6px;
+        margin: 17px 0 8px;
+        font-size: 14px;
+      }
+      button[aria-pressed="true"] {
+        color: white;
+        background: var(--ink);
+        border-color: var(--ink);
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--teal);
+      }
+      :focus-visible {
+        outline: 3px solid #cf8210;
+        outline-offset: 2px;
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        margin-top: 16px;
+        overflow: hidden;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .stat {
+        padding: 14px 18px;
+        border-right: 1px solid var(--line);
+      }
+      .stat strong {
+        display: block;
+        font-size: clamp(21px, 2.1vw, 31px);
+        letter-spacing: -0.035em;
+        margin: 2px 0;
+      }
+      .stat span {
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .stat:last-child {
+        border: 0;
+      }
+      .good {
+        color: var(--teal);
+      }
+      .gap {
+        color: var(--rust);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 325px;
+      }
+      .map {
+        position: relative;
+        background: #dfedf2;
+        display: grid;
+        align-content: center;
+      }
+      #map {
+        display: block;
+        width: 100%;
+        height: auto;
+        touch-action: manipulation;
+      }
+      .land {
+        fill: #fffefa;
+        stroke: #b3c8d0;
+        stroke-width: 0.85;
+        stroke-linejoin: round;
+      }
+      .pin {
+        cursor: pointer;
+      }
+      .pin:hover circle,
+      .pin:focus-visible circle {
+        stroke: #082736;
+        stroke-width: 3;
+      }
+      text {
+        font: 600 13px system-ui;
+        fill: var(--ink);
+        paint-order: stroke;
+        stroke: #fff;
+        stroke-width: 3px;
+        stroke-linejoin: round;
+        pointer-events: none;
+      }
+      #detail {
+        padding: 18px;
+        border-left: 1px solid var(--line);
+      }
+      #detail h2 {
+        font-size: 25px;
+        margin-bottom: 4px;
+      }
+      #detail .row {
+        font-size: 13px;
+        margin: 5px 0;
+      }
+      #detail p {
+        margin: 9px 0;
+      }
+      #detail a,
+      a {
+        color: #006559;
+        text-underline-offset: 3px;
+      }
+      #detail a {
+        font-size: 13px;
+      }
+      .band {
+        display: flex;
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 12px 0;
+        background: #edf1f3;
+      }
+      .band span {
+        height: 100%;
+      }
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 5px;
+      }
+      .legend {
+        gap: 12px;
+      }
+      .toolbar {
+        padding: 11px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .toolbar .tabs {
+        margin: 0;
+        font-size: 13px;
+      }
+      .foot {
+        padding: 10px 16px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .tablewrap {
+        overflow: auto;
+        max-height: 350px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+        font-size: 14px;
+        text-align: right;
+      }
+      th,
+      td {
+        padding: 9px 16px;
+        border-bottom: 1px solid #e8edf0;
+      }
+      th {
+        font-size: 12px;
+        position: sticky;
+        top: 0;
+        background: #eef4f7;
+        color: var(--muted);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      tbody tr:hover,
+      .selected {
+        background: #e8f6f3;
+      }
+      td button {
+        border: 0;
+        background: none;
+        color: #006559;
+        padding: 0;
+      }
+      td button:hover {
+        text-decoration: underline;
+      }
+      details {
+        padding: 18px 0;
+      }
+      summary {
+        font-weight: 650;
+        cursor: pointer;
+      }
+      details p {
+        max-width: 95ch;
+        margin: 10px 0;
+      }
+      #links {
+        max-height: 108px;
+        overflow: auto;
+      }
+      .topline {
+        margin: 13px 0 0;
+      }
+      @media (max-width: 950px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        #detail {
+          border: 0;
+          border-top: 1px solid var(--line);
+        }
+        .stats {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .stat {
+          border: 0;
+          padding: 10px 12px;
+        }
+      }
+      @media (max-width: 620px) {
+        main {
+          padding: 16px 5px;
+        }
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .stat:last-child {
+          grid-column: span 2;
+        }
+        .stat:last-child strong {
+          display: inline;
+          margin: 0 10px;
+        }
+        .tabs button {
+          padding: 7px 10px;
+          font-size: 13px;
+        }
+        .legend {
+          gap: 6px;
+          font-size: 12px;
+        }
+        .toolbar {
+          padding: 10px 12px;
+        }
+        th,
+        td {
+          padding: 8px 10px;
+        }
+        text {
+          font-size: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="kicker">ASVA · Data Center Simulator</div>
+          <h1>Data centre capacity in 2030</h1>
+        </div>
+        <label>
+          Region
+          <select id="region" aria-label="Region"></select>
+        </label>
+      </header>
+      <nav class="tabs" id="cases" aria-label="Demand and grid scenarios"></nav>
+      <p id="description"></p>
+      <section class="panel stats" id="stats" aria-label="Capacity balance"></section>
+      <p class="topline" id="balance"></p>
+      <section class="panel">
+        <div class="row toolbar">
+          <div class="tabs" id="views" aria-label="Map layers"></div>
+          <div class="legend" id="key"></div>
+        </div>
+        <div class="layout">
+          <div class="map">
+            <svg id="map" viewBox="0 0 900 490" aria-label="Interactive capacity map" role="group"></svg>
+          </div>
+          <div id="detail" aria-live="polite"></div>
+        </div>
+        <div class="foot" id="caption"></div>
+      </section>
+      <section class="panel">
+        <div class="row toolbar">
+          <h2 id="listTitle"></h2>
+          <p>Select a row to inspect it on the map.</p>
+        </div>
+        <div class="tablewrap" id="list"></div>
+      </section>
+      <section class="panel">
+        <div class="row toolbar">
+          <h2>Continental comparison</h2>
+          <p id="compare"></p>
+        </div>
+        <div class="tablewrap" id="totals"></div>
+      </section>
+      <details>
+        <summary>How to read this simulation</summary>
+        <p>
+          The
+          <a href="https://euperspectives.eu/2026/07/how-many-data-centres-europe-needs/">
+            EU Perspectives article
+          </a>
+          separates inference near users from power-intensive training. The
+          <a
+            href="https://www.mckinsey.com/industries/electric-power-and-natural-gas/our-insights/the-role-of-power-in-unlocking-the-european-ai-revolution"
+          >
+            35 GW reference
+          </a>
+          includes conventional IT in the EU, UK, Norway and Switzerland. We scale it by worldwide demand
+          divided by 219. The high case is a stress test with constant market shares. No absolute upper bound
+          is known.
+        </p>
+        <p>
+          The 2025 stock proxy totals 82 GW. For 2030, training, inference and conventional IT have weights
+          62, 93 and 64. Regional shares use
+          <a
+            href="https://platinuminvestment.com/files/844758/WPIC_Platinum_Quarterly_Q3_2026_Presentation.pdf#page=26"
+          >
+            market weights
+          </a>
+          with the European reference fixed. The Americas use Mexico's 24% share of Latin American capacity as
+          an approximate split. Asia includes the Middle East. Oceania is an Asia-Pacific residual. Antarctica
+          is outside the commercial model.
+        </p>
+        <p>
+          Facility design power for the full target uses a uniform power usage effectiveness (PUE) of 1.30.
+          Annual energy assumes 75%, 40% and 35% load factors for training, inference and conventional IT.
+          Each new cluster has its own assumed PUE. The optimiser maximises allocated IT and then favours
+          inference and training, shorter paths and lower overhead. It can leave some markets without
+          coverage. A different priority can move the gaps.
+        </p>
+        <p>
+          Historical metro population weights distribute incremental inference across sampled cities.
+          Round-trip time uses 3 ms plus two times the geodesic distance stretched by 35%, at 200 km/ms. Lines
+          indicate assignments. Actual fibre routes can differ. Any cluster capacity, eligibility or cooling
+          assumptions must be checked against local suppliers. No site rights, grid availability, water
+          permits or network service levels are inferred.
+        </p>
+        <p>
+          Made with
+          <a href="https://www.naturalearthdata.com/">Natural Earth</a>
+          . See also the
+          <a
+            href="https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights/ai-power-expanding-data-center-capacity-to-meet-growing-demand"
+          >
+            global demand scenarios
+          </a>
+          and
+          <a
+            href="https://www.mckinsey.com/mgi/our-research/colocation-data-centers-the-infrastructure-race-behind-ai"
+          >
+            workload mix
+          </a>
+          .
+        </p>
+      </details>
+    </main>
+    <script>
+      "use strict";
+      const data = __DATA__;
+      const outlines = __OUTLINES__;
+      const get = (id) => document.getElementById(id);
+      const fmt = (n, dec = 2) =>
+        n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      const esc = (s) =>
+        String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      const regions = [...new Set(data.summary.map((r) => r.continent))];
+      const cases = {
+        Lower: "171 GW worldwide. Lower demand with the same regional shares and connection budgets.",
+        Reference:
+          "219 GW worldwide. The European reference includes all IT workloads across the EU, UK, Norway and Switzerland.",
+        High: "298 GW worldwide. This upper stress case scales each region’s reference demand by 298 / 219.",
+        Delayed: "219 GW worldwide. A delay removes 20% of each assumed new connection budget by 2030.",
+        Local: "219 GW worldwide. Test additional connections close to underserved inference markets.",
+      };
+      const colors = {
+        Inference: "#007968",
+        Training: "#3d60bd",
+        Conventional: "#8b62a6",
+        Unused: "#82949e",
+        Gap: "#c14b1c",
+        Covered: "#007968",
+      };
+      const work = ["Inference", "Training", "Conventional"];
+      const region = get("region");
+      region.innerHTML = [...regions, "World"].map((r) => "<option>" + esc(r) + "</option>").join("");
+      let mode = "High",
+        hubs = true,
+        chosen = null;
+      const active = (r) => r.scenario === mode && (region.value === "World" || r.continent === region.value);
+      const dot = (name) => '<i class="dot" style="background:' + colors[name] + '"></i>' + name;
+      const idOf = (r) => r.continent + "|" + r.name;
+      const rank = (r) => (hubs ? r.added_it_mw : r.gap_mw);
+      const color = (r) =>
+        hubs
+          ? !r.added_it_mw
+            ? "Unused"
+            : work.reduce((a, b) => (r[a.toLowerCase() + "_mw"] >= r[b.toLowerCase() + "_mw"] ? a : b))
+          : r.gap_mw > 1e-5
+            ? "Gap"
+            : "Covered";
+      const line = (label, value) => '<div class="row"><span>' + label + "</span><b>" + value + "</b></div>";
+      const unit = (value, suffix = " MW") => fmt(value, 1) + suffix;
+      function tabs(id, opts, selected, change) {
+        get(id).replaceChildren();
+        for (const name of opts) {
+          const button = document.createElement("button");
+          button.textContent = name;
+          button.setAttribute("aria-pressed", name === selected);
+          button.onclick = () => {
+            change(name);
+            chosen = null;
+            render();
+          };
+          get(id).append(button);
+        }
+      }
+      function table(container, titles, rows, click, focus = -1) {
+        const wrapper = get(container);
+        wrapper.innerHTML =
+          "<table><thead><tr>" +
+          titles.map((t) => "<th>" + t + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows
+            .map(
+              (r, i) =>
+                '<tr class="' +
+                (focus === i ? "selected" : "") +
+                '"><td><button>' +
+                esc(r[0]) +
+                "</button></td>" +
+                r
+                  .slice(1)
+                  .map((v) => "<td>" + esc(v) + "</td>")
+                  .join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</tbody></table>";
+        wrapper.querySelectorAll("tbody tr").forEach((el, i) => (el.onclick = () => click(i)));
+      }
+      function detail(r, edges) {
+        const title =
+          '<div class="kicker">' +
+          esc(r.continent) +
+          " · " +
+          esc(r.country) +
+          "</div><h2>" +
+          esc(r.name) +
+          "</h2>";
+        let body;
+        if (hubs) {
+          const values = work.map((w) => r[w.toLowerCase() + "_mw"]);
+          body =
+            line("New IT allocated", unit(r.added_it_mw)) +
+            '<div class="band">' +
+            work
+              .map(
+                (w, i) =>
+                  '<span style="background:' +
+                  colors[w] +
+                  ";width:" +
+                  (100 * values[i]) / (r.added_it_mw || 1) +
+                  '%"></span>',
+              )
+              .join("") +
+            "</div>" +
+            work.map((w, i) => line(dot(w), unit(values[i]))).join("") +
+            line("Design / grid budget", fmt(r.facility_mw, 0) + " / " + fmt(r.grid_mw, 0) + " MW") +
+            line("Annual electricity", fmt(r.annual_twh, 3) + " TWh") +
+            line("PUE · training", fmt(r.pue) + " · " + (r.training ? "eligible" : "excluded")) +
+            (r.local_mw ? "<p>Local case adds " + fmt(r.local_mw, 0) + " MW of facility power.</p>" : "") +
+            "<p>" +
+            esc(r.screen) +
+            '</p><a target="_blank" rel="noopener" href="' +
+            esc(r.source) +
+            '">Location evidence ↗</a>';
+        } else {
+          body =
+            line("Incremental inference", unit(r.inference_mw)) +
+            line("Served", unit(r.served_mw)) +
+            line("Unserved", unit(r.gap_mw)) +
+            "<p>Demand is apportioned by population within the sample. Validate local demand and actual network routes before sizing an expansion.</p>";
+        }
+        get("detail").innerHTML =
+          title +
+          body +
+          "<p><b>" +
+          edges.length +
+          ' inference links</b></p><div id="links">' +
+          edges
+            .map((f) =>
+              line(esc(hubs ? f.origin : f.hub), fmt(f.it_mw, 1) + " MW · " + fmt(f.rtt_ms, 1) + " ms"),
+            )
+            .join("") +
+          "</div>";
+      }
+      function draw(points, other, focus, edges, choose) {
+        const world = region.value === "World",
+          small = window.innerWidth < 620;
+        const all = points.concat(other),
+          xs = all.map((p) => p.lon),
+          ys = all.map((p) => p.lat);
+        const midX = world ? 0 : (Math.min(...xs) + Math.max(...xs)) / 2;
+        const midY = world ? 6 : (Math.min(...ys) + Math.max(...ys)) / 2;
+        const aspect = world ? 1 : Math.cos((midY * Math.PI) / 180);
+        const scale = world
+          ? 2.45
+          : Math.min(
+              775 / ((Math.max(...xs) - Math.min(...xs)) * aspect),
+              414 / (Math.max(...ys) - Math.min(...ys)),
+            );
+        const x = (lon) => 450 + (lon - midX) * scale * aspect,
+          y = (lat) => 245 - (lat - midY) * scale;
+        const xy = (p) => x(p.lon) + "," + y(p.lat);
+        const rMax = Math.max(1, ...points.map(rank));
+        const size = (p) =>
+          (world ? 3 : small ? 8 : 4) + (world ? 7 : small ? 13 : 10) * Math.sqrt(rank(p) / rMax);
+        let svg =
+          '<path class="land" d="' +
+          outlines
+            .map(
+              (ring) => "M" + ring.map(([a, b]) => x(a).toFixed(1) + "," + y(b).toFixed(1)).join("L") + "Z",
+            )
+            .join("") +
+          '"/>';
+        for (const f of edges) {
+          const end = other.find(
+            (p) => p.continent === focus.continent && p.name === (hubs ? f.origin : f.hub),
+          );
+          svg +=
+            '<path stroke="#166275" stroke-width="1.7" stroke-dasharray="4 3" d="M' +
+            xy(focus) +
+            " L" +
+            xy(end) +
+            '"/>' +
+            '<circle cx="' +
+            x(end.lon) +
+            '" cy="' +
+            y(end.lat) +
+            '" r="3" fill="#184e5a"/>';
+        }
+        const labels = [],
+          boxes = points.map((p) => [x(p.lon), y(p.lat), size(p) + 1, size(p) + 1]);
+        const order = [focus, ...points.filter((r) => r !== focus)];
+        for (const p of order) {
+          if (labels.length >= (world ? 6 : small ? 5 : 12)) break;
+          const w = p.name.length * (small ? 12 : 7.45) + 8,
+            half = small ? 14 : 10;
+          for (const dir of [1, -1]) {
+            const tx = x(p.lon) + dir * (size(p) + 6 + w / 2),
+              ty = y(p.lat);
+            if (tx - w / 2 < 0 || tx + w / 2 > 900) continue;
+            if (boxes.some(([a, b, u, v]) => Math.abs(a - tx) < u + w / 2 && Math.abs(b - ty) < v + half))
+              continue;
+            labels.push(
+              '<text x="' +
+                tx +
+                '" y="' +
+                ty +
+                '" dy=".34em" text-anchor="middle">' +
+                esc(p.name) +
+                "</text>",
+            );
+            boxes.push([tx, ty, w / 2, half]);
+            break;
+          }
+        }
+        order.reverse().forEach((p) => {
+          const tooltip = esc(p.name) + " · " + fmt(rank(p), 1) + (hubs ? " MW IT" : " MW inference gap");
+          svg +=
+            '<g class="pin" tabindex="0" role="button" aria-label="' +
+            tooltip +
+            '" transform="translate(' +
+            xy(p) +
+            ')"><title>' +
+            tooltip +
+            "</title>" +
+            (p === focus
+              ? '<circle r="' + (size(p) + 3) + '" stroke="#132f43" stroke-width="2.5" fill="none"/>'
+              : "") +
+            '<circle r="' +
+            size(p) +
+            '" fill="' +
+            colors[color(p)] +
+            '" fill-opacity=".92" stroke="white" stroke-width="1.5"/></g>';
+        });
+        get("map").innerHTML = svg + labels.join("");
+        get("map")
+          .querySelectorAll(".pin")
+          .forEach((el, i) => {
+            el.onclick = () => choose(order[i]);
+            el.onkeydown = (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                choose(order[i]);
+                get("map").querySelector(".pin:last-of-type").focus();
+              }
+            };
+          });
+      }
+      function render() {
+        const totals = data.summary.filter((r) => r.scenario === mode);
+        const selected = totals.filter(active);
+        const sum = (k) => selected.reduce((a, b) => a + b[k], 0);
+        const rule = selected[0];
+        tabs("cases", Object.keys(cases), mode, (name) => (mode = name));
+        tabs(
+          "views",
+          ["Candidate hubs", "Inference gaps"],
+          hubs ? "Candidate hubs" : "Inference gaps",
+          (name) => (hubs = name === "Candidate hubs"),
+        );
+        get("description").textContent = cases[mode];
+        const cards = [
+          ["Total IT demand", "target_it_gw", "GW", fmt(sum("stock_it_gw")) + " GW in 2025", ""],
+          ["New IT needed", "need_it_gw", "GW", "2025 to 2030", ""],
+          ["New IT allocated", "placed_it_gw", "GW", fmt(sum("placed_twh"), 1) + " TWh/yr added", "good"],
+          [
+            "Unmet IT demand",
+            "gap_it_gw",
+            "GW",
+            fmt((100 * sum("gap_it_gw")) / sum("need_it_gw"), 1) + "% of new need",
+            "gap",
+          ],
+          [
+            "Design power at target",
+            "target_facility_gw",
+            "GW",
+            fmt(sum("target_twh"), 1) + " TWh/yr at target",
+            "",
+          ],
+        ];
+        get("stats").innerHTML = cards
+          .map(
+            ([label, k, unit, note, cls]) =>
+              '<div class="stat"><span>' +
+              label +
+              '</span><strong class="' +
+              cls +
+              '">' +
+              fmt(sum(k)) +
+              " " +
+              unit +
+              "</strong><small>" +
+              note +
+              "</small></div>",
+          )
+          .join("");
+        get("balance").textContent =
+          "Unmet IT by workload · " +
+          work.map((w) => w + " " + fmt(sum(w.toLowerCase() + "_gap_gw"), 3) + " GW").join("  /  ") +
+          "  ·  New facility power used " +
+          fmt(sum("placed_facility_gw")) +
+          " of " +
+          fmt(sum("budget_facility_gw")) +
+          " GW assumed.";
+        const points = (hubs ? data.hubs : data.markets).filter(active).sort((a, b) => rank(b) - rank(a));
+        const others = (hubs ? data.markets : data.hubs).filter(active);
+        const focus =
+          points.find((p) => idOf(p) === chosen) ||
+          (mode === "Local" && hubs ? points.find((p) => p.local_mw) : null) ||
+          points[0];
+        const edges = data.assignments.filter(
+          (f) =>
+            f.scenario === mode &&
+            f.continent === focus.continent &&
+            f.origin &&
+            (hubs ? f.hub : f.origin) === focus.name,
+        );
+        const choose = (p) => {
+          chosen = idOf(p);
+          render();
+        };
+        get("key").innerHTML = (hubs ? [...work, "Unused"] : ["Gap", "Covered"])
+          .map((k) => "<span>" + dot(k) + "</span>")
+          .join("");
+        get("caption").textContent =
+          (hubs
+            ? "Size shows added IT MW within this view. Colour shows the largest workload. Metro budgets are illustrative. Verify grid availability with the utility."
+            : "Size shows unserved inference MW within this view. Dots represent sampled cities.") +
+          " Lines show allocations for the selection. RTT limit " +
+          rule.max_rtt_ms +
+          " ms" +
+          (rule.domestic_inference ? ", domestic only." : ".") +
+          "  ·  Natural Earth";
+        detail(focus, edges);
+        draw(points, others, focus, edges, choose);
+        get("listTitle").textContent = points.length + (hubs ? " candidate hubs" : " inference markets");
+        table(
+          "list",
+          hubs
+            ? ["Metro", "New IT (MW)", "Inference", "Training", "Conventional", "Grid budget (MW)", "PUE"]
+            : ["Market", "New inference (MW)", "Served (MW)", "Gap (MW)"],
+          points.map((p) => [
+            p.name + " · " + p.country,
+            ...(hubs
+              ? [p.added_it_mw, p.inference_mw, p.training_mw, p.conventional_mw, p.grid_mw]
+              : [p.inference_mw, p.served_mw, p.gap_mw]
+            ).map((v) => fmt(v, 1)),
+            ...(hubs ? [fmt(p.pue)] : []),
+          ]),
+          (i) => {
+            choose(points[i]);
+            get("views").scrollIntoView({ block: "start" });
+          },
+          points.indexOf(focus),
+        );
+        get("compare").textContent = mode + " scenario · GW of IT capacity unless indicated";
+        table(
+          "totals",
+          ["Region", "2025", "2030 need", "New IT", "Allocated", "Gap", "Full power (GW)", "Full TWh/yr"],
+          totals.map((t) => [
+            t.continent,
+            ...[
+              t.stock_it_gw,
+              t.target_it_gw,
+              t.need_it_gw,
+              t.placed_it_gw,
+              t.gap_it_gw,
+              t.target_facility_gw,
+              t.target_twh,
+            ].map((v) => fmt(v)),
+          ]),
+          (i) => {
+            region.value = totals[i].continent;
+            region.onchange();
+            window.scrollTo(0, 0);
+          },
+          totals.findIndex((t) => t.continent === region.value),
+        );
+      }
+      region.onchange = () => {
+        chosen = null;
+        render();
+      };
+      window.matchMedia("(max-width:620px)").addEventListener("change", render);
+      render();
+    </script>
+  </body>
+</html>

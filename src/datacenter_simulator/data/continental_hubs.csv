@@ -1,0 +1,88 @@
+continent,metro,country,lat,lon,source,grid_mw,training,screen,pue,local_mw
+Europe,Amsterdam,NL,52.37,4.90,equinix_emea,0,0,Hold for grid clearance and hyperscale zoning review.,1.30,0
+Europe,Dublin,IE,53.35,-6.26,google,0,0,Hold for local generation or storage plan and renewable sourcing review.,1.20,0
+Europe,Frankfurt,DE,50.11,8.68,oracle,1000,0,Verify connection dates and heat export options near the Main.,1.30,0
+Europe,London,GB,51.51,-0.13,oracle,1000,0,Confirm substation dates and independent fibre paths across the Thames.,1.30,0
+Europe,Paris,FR,48.86,2.35,oracle,1400,0,Check Seine flood exposure and district heating access.,1.30,0
+Europe,Manchester,GB,53.48,-2.24,equinix_emea,1300,1,Compare brownfield access to power and fibre routes to London.,1.20,0
+Europe,Hamburg,DE,53.55,9.99,equinix_emea,1200,1,Screen Elbe flood zones and wind supply during low output.,1.30,0
+Europe,Berlin,DE,52.52,13.41,azure,1300,0,Check Brandenburg water permits and metro fibre diversity.,1.30,0
+Europe,Warsaw,PL,52.23,21.01,azure,1500,1,Test power availability and fibre routes to central Europe.,1.30,0
+Europe,Vienna,AT,48.21,16.37,azure,900,0,Check Danube flood maps and routes to eastern markets.,1.30,0
+Europe,Milan,IT,45.46,9.19,oracle,1800,1,Test Po Valley heat rejection and summer grid margins.,1.30,0
+Europe,Marseille,FR,43.30,5.37,oracle,1000,0,Confirm independent paths from Mediterranean cable landings.,1.40,0
+Europe,Bordeaux,FR,44.84,-0.58,equinix_emea,1200,1,Check Garonne floodplain and independent links to Paris.,1.30,0
+Europe,Madrid,ES,40.42,-3.70,oracle,1700,1,Check dry cooling at peak summer temperature and grid firmness.,1.40,0
+Europe,Zaragoza,ES,41.65,-0.89,aragon,2600,1,Verify Ebro water allocation and test dry cooling in summer.,1.40,0
+Europe,Sines,PT,37.96,-8.87,sines,1300,1,Verify seawater intake permits and transmission phasing.,1.30,0
+Europe,Barcelona,ES,41.39,2.17,equinix_emea,800,0,Check drought restrictions and alternative cooling water.,1.40,0
+Europe,Copenhagen,DK,55.68,12.57,azure,900,0,Confirm district heat demand and cable diversity to Sweden.,1.20,0
+Europe,Fredericia,DK,55.57,9.75,google,1100,1,Verify local grid delivery and heat buyers in Jutland.,1.20,0
+Europe,Stockholm,SE,59.33,18.07,oracle,1200,0,Check winter power imports and heat network access.,1.20,0
+Europe,Gävle,SE,60.67,17.14,azure,1400,1,Check winter supply and independent links to Stockholm.,1.20,0
+Europe,Hamina,FI,60.57,27.20,google,1700,1,Validate seawater cooling permits and heat network capacity.,1.20,0
+Europe,Skien,NO,59.21,9.61,google,1100,1,Check dry-year hydro supply and alternative fibre routes to Oslo.,1.20,0
+Europe,Narvik,NO,68.44,17.43,narvik,600,1,Assess winter access and transmission under low hydro inflows.,1.20,0
+North America,Ashburn,US,39.04,-77.49,oracle,5500,0,Confirm Northern Virginia reinforcement dates and county zoning.,1.30,0
+North America,New York,US,40.71,-74.01,equinix_am,1800,0,Check flood exposure and independent Hudson fibre crossings.,1.30,0
+North America,Atlanta,US,33.75,-84.39,equinix_am,5300,1,Test summer grid margin and cooling demand in Georgia.,1.40,0
+North America,Miami,US,25.76,-80.19,equinix_am,1200,0,Verify storm surge elevations and submarine cable redundancy.,1.40,0
+North America,Columbus,US,39.96,-83.00,google,5200,1,Confirm central Ohio utility upgrades and large load tariffs.,1.30,0
+North America,Lordstown,US,41.17,-80.86,stargate,3000,1,Verify substation phasing and diverse routes to Cleveland.,1.30,0
+North America,Chicago,US,41.88,-87.63,oracle,4300,1,Validate Illinois delivery dates and winter backup performance.,1.30,0
+North America,Council Bluffs,US,41.26,-95.86,google,4000,1,Check Missouri River flood risk and transmission redundancy.,1.30,0
+North America,Dallas,US,32.78,-96.80,equinix_am,5800,1,Test peak ERCOT pricing and summer curtailment exposure.,1.40,0
+North America,Abilene,US,32.45,-99.73,stargate,4800,1,Check West Texas transfer limits and dry cooling demand.,1.40,0
+North America,Houston,US,29.76,-95.37,equinix_am,4000,1,Test hurricane outage duration and backup fuel logistics.,1.40,0
+North America,Phoenix,US,33.45,-112.07,oracle,4500,1,Stress dry cooling power at extreme summer temperatures.,1.40,0
+North America,Denver,US,39.74,-104.99,equinix_am,2500,1,Check altitude derating and water rights on the Front Range.,1.30,0
+North America,Los Angeles,US,34.05,-118.24,equinix_am,1600,0,Check seismic resilience and diverse Pacific fibre access.,1.30,0
+North America,San Jose,US,37.34,-121.89,oracle,1800,0,Verify Bay Area grid upgrades and seismic ground conditions.,1.30,0
+North America,The Dalles,US,45.60,-121.18,google,3200,1,Screen Columbia Basin water needs and dry-year power availability.,1.30,0
+North America,Seattle,US,47.61,-122.33,equinix_am,2000,0,Test winter capacity and diverse fibre crossings of Puget Sound.,1.20,0
+North America,Calgary,CA,51.05,-114.07,equinix_am,2600,1,Check Alberta power delivery and extreme cold resilience.,1.20,0
+North America,Toronto,CA,43.65,-79.38,oracle,2200,0,Confirm Ontario grid upgrades and fibre routes around Lake Ontario.,1.30,0
+North America,Montréal,CA,45.50,-73.57,oracle,1900,1,Check Quebec utility allocation and winter peak curtailment.,1.20,0
+North America,Querétaro,MX,20.59,-100.39,oracle,1700,1,Verify water supply and independent fibre paths to Mexico City.,1.40,0
+North America,Monterrey,MX,25.69,-100.32,oracle,1100,0,Test drought limits and cross-border network routes.,1.40,0
+Asia,Beijing,CN,39.90,116.41,alibaba,3000,0,Review water limits and fibre routes to Hebei.,1.30,0
+Asia,Zhangjiakou,CN,40.81,114.88,alibaba,4500,1,Verify wind firming and independent backhaul to Beijing.,1.20,0
+Asia,Hohhot,CN,40.84,111.75,alibaba,4500,1,Test inland water availability and transmission limits.,1.20,0
+Asia,Shanghai,CN,31.23,121.47,alibaba,3200,0,Check delta flood protection and grid availability.,1.40,0
+Asia,Shenzhen,CN,22.54,114.06,alibaba,2800,0,Screen typhoon disruption and cross-border data restrictions.,1.40,0
+Asia,Chengdu,CN,30.57,104.07,alibaba,3400,1,Check Sichuan dry-season power and seismic design.,1.40,0
+Asia,Tokyo,JP,35.68,139.69,oracle,3300,0,Check Kanto seismic design and utility queue timing.,1.30,0
+Asia,Osaka,JP,34.69,135.50,oracle,2000,1,Review Kansai grid upgrades and coastal flood exposure.,1.30,0
+Asia,Seoul,KR,37.57,126.98,oracle,1800,0,Confirm metropolitan grid approvals and backup paths to Busan.,1.30,0
+Asia,Taipei,TW,25.03,121.57,azure,800,0,Check earthquake design and resilience to undersea cable outages.,1.40,0
+Asia,Mumbai,IN,19.08,72.88,oracle,2900,1,Verify monsoon drainage and diverse cable landing access.,1.40,0
+Asia,Chennai,IN,13.08,80.27,azure,1800,1,Test cyclone exposure and cooling under water restrictions.,1.40,0
+Asia,Hyderabad,IN,17.39,78.49,oracle,2200,1,Confirm inland fibre redundancy and summer water allocation.,1.40,0
+Asia,Singapore,SG,1.35,103.82,oracle,0,0,Hold until a capacity award and energy supply are demonstrated.,1.40,0
+Asia,Kulai,MY,1.66,103.60,oracle,2500,1,Confirm Johor water and power allocations and Singapore fibre access.,1.40,0
+Asia,Jakarta,ID,-6.21,106.85,azure,1200,0,Check subsidence and flood protection along network routes.,1.40,0
+Asia,Manila,PH,14.60,120.98,equinix_ap,700,0,Test typhoon readiness and cable landing diversity.,1.40,0
+Asia,Abu Dhabi,AE,24.45,54.38,oracle,3000,1,Validate cooling derating and firm summer power contracts.,1.40,0
+Asia,Riyadh,SA,24.71,46.68,oracle,1800,1,Stress dry cooling and dust filtration during heat waves.,1.40,0
+Asia,Dubai,AE,25.20,55.27,oracle,600,0,Test cooling at high coastal humidity and peak demand.,1.40,0
+Oceania,Sydney,AU,-33.87,151.21,equinix_ap,1400,1,Check New South Wales network upgrades and summer peak demand.,1.30,0
+Oceania,Melbourne,AU,-37.81,144.96,equinix_ap,1000,1,Verify Victorian grid access and cooling during heat waves.,1.30,0
+Oceania,Perth,AU,-31.95,115.86,equinix_ap,300,0,Check local reserve margins and submarine links to Asia.,1.40,0
+Oceania,Brisbane,AU,-27.47,153.03,equinix_ap,300,0,Check river flood exposure and cooling in humid weather.,1.40,0
+Oceania,Auckland,NZ,-36.85,174.76,azure,300,1,Test dry-year power imports and cable diversity to Australia.,1.30,0
+South America,São Paulo,BR,-23.55,-46.63,oracle,1000,1,Verify utility delivery and drought resilience of cooling.,1.30,0
+South America,Rio de Janeiro,BR,-22.91,-43.17,equinix_am,300,0,Check flood exposure and independent submarine links.,1.40,0
+South America,Santiago,CL,-33.45,-70.67,oracle,500,1,Validate seismic design and dry cooling for central Chile.,1.40,0
+South America,Bogotá,CO,4.71,-74.07,oracle,300,0,Check altitude derating and dry-year power availability.,1.30,0
+South America,Lima,PE,-12.05,-77.04,equinix_am,150,0,Screen seismic risk and non-potable water availability.,1.30,0
+Africa,Johannesburg,ZA,-26.20,28.05,oracle,600,1,Check Gauteng utility firmness and altitude derating.,1.30,0
+Africa,Cape Town,ZA,-33.92,18.42,azure,250,0,Test water restrictions and resilience of coastal fibre routes.,1.30,0
+Africa,Nairobi,KE,-1.29,36.82,ixafrica,200,1,Check firm power contracts and independent routes to Mombasa.,1.30,0
+Africa,Lagos,NG,6.52,3.38,equinix_emea,200,0,Check backup fuel logistics and coastal flood exposure.,1.40,0
+Africa,Casablanca,MA,33.57,-7.59,oracle,200,1,Verify cooling water access and fibre routes to Europe.,1.30,0
+Europe,Athens,GR,37.98,23.73,athens,0,0,Test summer power and dry cooling in Attica before sizing a new cluster.,1.40,500
+North America,San Juan,PR,18.47,-66.11,puerto_rico,0,0,Check storm resilience and independent Caribbean cable routes.,1.40,50
+South America,Fortaleza,BR,-3.73,-38.53,fortaleza,0,0,Verify submarine cable diversity and dry-season power in Ceará.,1.40,150
+Asia,Dhaka,BD,23.81,90.41,dhaka,0,0,Screen flood elevation and backup power for the Dhaka market.,1.40,100
+Africa,Cairo,EG,30.04,31.24,cairo,0,0,Test dry cooling and diverse fibre paths through the Nile corridor.,1.40,100
+Oceania,Port Moresby,PG,-9.46,147.19,png,0,0,Review utility reliability and international cable redundancy.,1.40,10

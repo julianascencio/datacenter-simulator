@@ -16,6 +16,7 @@ page links to the implementation and documents units and model boundaries.
    power_architecture
    power_quality
    speed_to_power
+   continental_capacity
    bridge_capacity
 
    power_siting

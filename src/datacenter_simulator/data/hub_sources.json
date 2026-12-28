@@ -1,0 +1,20 @@
+{
+  "oracle": "https://www.oracle.com/cloud/public-cloud-regions/",
+  "azure": "https://learn.microsoft.com/en-us/azure/reliability/regions-list",
+  "google": "https://www.datacenters.google/locations/",
+  "alibaba": "https://www.alibabacloud.com/help/en/user-center/developer-reference/common-region-id-reference",
+  "equinix_am": "https://www.equinix.com/data-centers/americas-colocation",
+  "equinix_ap": "https://www.equinix.com/data-centers/asia-pacific-colocation",
+  "equinix_emea": "https://www.equinix.com/data-centers/europe-colocation",
+  "aragon": "https://www.aboutamazon.eu/amazon-data-centre-impact-in-communities",
+  "sines": "https://www.startcampus.pt/about-us",
+  "narvik": "https://openai.com/index/introducing-stargate-norway/",
+  "stargate": "https://openai.com/index/five-new-stargate-sites/",
+  "ixafrica": "https://ixafrica.co.ke/campus-specs/",
+  "athens": "https://www.digitalrealty.com/data-centers/emea/athens",
+  "cairo": "https://www.te.eg/interactivemap/assets/downloads/Telecom_Egypt_The_Digital_Hub.pdf",
+  "dhaka": "https://bscplc.portal.gov.bd/pages/static-pages/6922de47933eb65569e1983e",
+  "fortaleza": "https://ascenty.com/en/data-centers-en/location/brazil/ceara/fortaleza-1/",
+  "png": "https://www.pngdataco.com/services/ict-and-cloud-solutions/data-center-services/",
+  "puerto_rico": "https://www.criticalhub.com/assets/PDF/OB_Colocation_Data_Sheet.pdf"
+}

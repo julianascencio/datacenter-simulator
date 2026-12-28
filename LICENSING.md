@@ -29,3 +29,10 @@ terms. The full notice is in `speed_to_power_upstream_LICENSE.txt` alongside
 the dataset; source commit, selection and checksums are in
 `speed_to_power_sources.json`. The native integration code is original project
 code under the project license. The paper itself is not redistributed.
+
+The continental atlas uses public-domain Natural Earth populated places and
+country outlines in `capacity_cities.csv` and `capacity_outlines.json`. See
+[the source terms](https://www.naturalearthdata.com/about/terms-of-use/) and
+`tools/prepare_capacity_geography.py` for the upstream revision and processing.
+The forecast and operator references are linked in the documentation and
+`hub_sources.json`. Their publications and maps are not bundled.
