@@ -25,6 +25,7 @@ gpu = ["nvidia-ml-py>=12.560"]
 gpu-benchmark = ["nvidia-ml-py>=12.560", "zeus>=0.16,<0.17", "torch>=2.5", "scikit-learn>=1.5"]
 
 [project.scripts]
+datacenter-workbench = "datacenter_simulator.workbench.server:main"
 datacenter-sim = "datacenter_simulator.cli:main"
 datacenter-gpu-lab = "datacenter_simulator.gpu_lab:main"
 datacenter-grid = "datacenter_simulator.analysis.wyoming:main"
@@ -37,7 +38,7 @@ datacenter-site-selection = "datacenter_simulator.analysis.site_selection:main"
 datacenter-speed-power = "datacenter_simulator.analysis.speed_to_power:main"
 
 [tool.setuptools.package-data]
-datacenter_simulator = ["py.typed", "utilities/report.html", "utilities/site_selection.html", "utilities/engineering.html", "utilities/grid_management.html", "utilities/scada.html", "utilities/design.html", "utilities/cfd.html", "utilities/acoustics.html", "data/*.csv", "data/*.json", "data/*.txt"]
+datacenter_simulator = ["workbench/static/*", "py.typed", "utilities/report.html", "utilities/site_selection.html", "utilities/engineering.html", "utilities/grid_management.html", "utilities/scada.html", "utilities/design.html", "utilities/cfd.html", "utilities/acoustics.html", "data/*.csv", "data/*.json", "data/*.txt"]
 
 [tool.ruff]
 line-length = 100
